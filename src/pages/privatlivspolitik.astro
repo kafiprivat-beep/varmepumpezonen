@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Privatlivspolitik"
+  description="Sådan tæller varmepumpezonen.dk besøg, hvornår der sættes cookies, og hvordan du ændrer dit valg."
+>
+  <section class="section">
+    <div class="container privat">
+      <h1>Privatliv og cookies</h1>
+      <p>
+        Vi tæller besøg for at se, hvilke sider der bliver læst. Vi har ingen
+        login, ingen formularer og intet nyhedsbrev, så vi kender hverken dit
+        navn eller din mailadresse.
+      </p>
+
+      <h2>Det vi måler</h2>
+      <p>
+        Hjemmesiden bruger to måleværktøjer. Ahrefs Web Analytics tæller sidevisninger
+        uden cookies og kører altid. Google Analytics tæller også besøg, men
+        sætter to cookies i din browser og bliver først indlæst, når du har
+        trykket ja. Siger du nej, eller lader du være med at svare, sættes der
+        ingen cookies fra os.
+      </p>
+
+      <h2 id="samtykke">Dit valg</h2>
+      <div id="samtykke-status">
+        <p>Slå JavaScript til, hvis du vil ændre dit valg her.</p>
+      </div>
+      <p>Du kan skifte mening, så tit du vil. Valget gemmes i din browser.</p>
+
+      <h2>Annoncelinks</h2>
+      <p>
+        Nogle links på siden er annoncelinks. Klikker du på et, kan partneren
+        sætte egne cookies, når du lander hos dem, og derfra er det deres egen
+        politik, der gælder.
+      </p>
+
+      <h2>Dine rettigheder</h2>
+      <p>
+        varmepumpezonen.dk drives af Brinch eCommerce ApS, CVR 45283062, som er
+        dataansvarlig. Du har ret til indsigt i, rettelse af og sletning af de
+        oplysninger, vi måtte behandle om dig, og du kan klage til{" "}
+        <a href="https://www.datatilsynet.dk/" rel="nofollow noopener" target="_blank">Datatilsynet</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .privat {
+    max-width: 720px;
+    padding-top: 1rem;
+    padding-bottom: 2.5rem;
+  }
+  .privat h2 {
+    margin: 2rem 0 0.5rem;
+  }
+</style>
