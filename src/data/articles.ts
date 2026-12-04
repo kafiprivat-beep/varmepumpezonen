@@ -44,7 +44,7 @@ function fig(file: string, alt: string, caption: string): string {
 
 /** Partner-ads-link (partnerid 22327, uid = sitet) med korrekt rel. */
 function pa(bannerid: number, url: string, text: string): string {
-  return `<a href="https://www.partner-ads.com/dk/klikbanner.php?partnerid=22327&amp;bannerid=${bannerid}&amp;htmlurl=${encodeURIComponent(url)}&amp;uid=varmepumpezonen" target="_blank" rel="sponsored nofollow noopener">${text}</a>`;
+  return `<a href="https://www.partner-ads.com/dk/klikbanner.php?partnerid=22327&amp;bannerid=${bannerid}&amp;uid=varmepumpezonen&amp;htmlurl=${encodeURIComponent(url)}" target="_blank" rel="sponsored nofollow noopener">${text}</a>`;
 }
 const H = (slug: string) => `https://heatnow.dk/produkt/${slug}/`;
 
@@ -550,7 +550,7 @@ ${fig("Outdoor_air_conditioner_unit_installed_in_residential_garden_space.jpg", 
     body: `
 <p class="lead">Der er en sejlivet myte om, at varmepumper ikke egner sig til gamle huse. Det passer ikke — men ældre huse stiller krav til fremløbstemperatur og radiatorer, som du skal have styr på for at få en effektiv drift.</p>
 
-<p>Før varmepumpen kommer i spil, er det ofte værd at se på klimaskærmen: du kan få <a href="https://www.partner-ads.com/dk/klikbanner.php?partnerid=22327&amp;bannerid=105348&amp;htmlurl=https%3A%2F%2Fwww.danskisolering.dk%2Fefterisolering&amp;uid=varmepumpezonen" target="_blank" rel="sponsored nofollow noopener">pris på efterisolering hos Dansk Isolering</a> (annoncelink), så varmebehovet falder, og en mindre varmepumpe rækker.</p>
+<p>Før varmepumpen kommer i spil, er det ofte værd at se på klimaskærmen: du kan få <a href="https://www.partner-ads.com/dk/klikbanner.php?partnerid=22327&amp;bannerid=105348&amp;uid=varmepumpezonen&amp;htmlurl=https%3A%2F%2Fwww.danskisolering.dk%2Fefterisolering" target="_blank" rel="sponsored nofollow noopener">pris på efterisolering hos Dansk Isolering</a> (annoncelink), så varmebehovet falder, og en mindre varmepumpe rækker.</p>
 
 <h2>Fremløbstemperaturen er nøglen</h2>
 <p>En varmepumpe er mest effektiv, når den kan varme vandet til en <em>lav</em> fremløbstemperatur — gerne 35–45 °C. Gamle huse med små radiatorer er ofte designet til 60–70 °C. Jo højere fremløb, desto lavere SCOP og desto dyrere drift. Løsningen er sjældent at skifte alt: ofte rækker det at udskifte de få underdimensionerede radiatorer med større paneler eller supplere med gulvvarme i udvalgte rum.</p>
