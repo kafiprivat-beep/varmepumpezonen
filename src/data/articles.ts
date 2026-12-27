@@ -342,7 +342,7 @@ ${fig("Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg", 
 
 <h2>Status på Varmepumpepuljen</h2>
 <p>Puljen er ${ext(PULJE, "lukket for ansøgninger")}, fordi der er givet tilsagn for alle midler. Den ${ext(PULJE + "/faq-varmepumpepulje", "forventes at åbne igen i 1. kvartal 2027")}. Regeringen har med Alternativet og Enhedslisten ${ext(AFTALE, "aftalt 267,5 millioner kr. til puljen i 2027")}. Ansøgninger afgøres efter først til mølle.</p>
-<p>I 2026 var tilskuddet ${ext("https://ens.dk/presse/varmepumpepuljen-aabner-igen-200-mio-kr-skal-hjaelpe-flere-vaek-fra-olie-og-gas", "27.000 kr.")}. Puljen lukkede 11. maj 2026 og åbnede igen 2. juli med 200 millioner kr. ekstra. Vi ved endnu ikke, hvor stort tilskuddet bliver i 2027.</p>
+<p>I 2026 var tilskuddet ${ext("https://ens.dk/presse/varmepumpepuljen-aabner-igen-200-mio-kr-skal-hjaelpe-flere-vaek-fra-olie-og-gas", "27.000 kr.")} Puljen lukkede 11. maj 2026 og åbnede igen 2. juli med 200 millioner kr. ekstra. Vi ved endnu ikke, hvor stort tilskuddet bliver i 2027.</p>
 
 <h2>Kravene i puljen</h2>
 <ul>
