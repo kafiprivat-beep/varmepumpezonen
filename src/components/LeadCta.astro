@@ -1,56 +1,35 @@
 ---
-// "Få 3 gratis tilbud"-boks — leadgen-CTA (3byggetilbud-type).
-// -----------------------------------------------------------------------------
-// data-affiliate-slot er en placeholder, hvor det rigtige affiliate-/lead-link
-// (fx et 3byggetilbud-partnerlink eller en indlejret formular) senere sættes
-// ind pr. slot. Selve knappen bærer også data-affiliate-link, så et lille
-// script kan udfylde href centralt uden at røre markup på hver side.
-
+// Annonceboks med link til Heatnow.dk (Partner-ads, uid = varmepumpezonen).
 interface Props {
-  /** Unik slot-nøgle, så vi kan style/spore forskellige placeringer. */
   slotKey?: string;
-  heading?: string;
-  body?: string;
-  /** Kompakt variant til brug midt i en artikel. */
-  variant?: "default" | "inline";
+  type?: "luft" | "vand";
 }
 
-const {
-  slotKey = "default",
-  heading = "Få 3 gratis tilbud på varmepumpe",
-  body = "Sammenlign pris og løsning fra tre lokale, godkendte VVS-installatører. Det er gratis og uforpligtende — og du vælger selv, om du vil gå videre.",
-  variant = "default",
-} = Astro.props;
+const { slotKey = "default", type = "vand" } = Astro.props;
 
-const bullets = [
-  "Gratis og 100 % uforpligtende",
-  "Lokale, kvalitetssikrede installatører",
-  "Spar tid og penge ved at sammenligne",
-];
+const target =
+  type === "luft"
+    ? "https://heatnow.dk/shop/luft-til-luft/"
+    : "https://heatnow.dk/shop/luft-til-vand/";
+const href = `https://www.partner-ads.com/dk/klikbanner.php?partnerid=22327&bannerid=114836&uid=varmepumpezonen&htmlurl=${encodeURIComponent(target)}`;
+const title =
+  type === "luft" ? "Se priser på luft-til-luft varmepumper" : "Se priser på luft-til-vand varmepumper";
+const text =
+  type === "luft"
+    ? "Heatnow.dk sælger luft-til-luft varmepumper fra flere mærker. Se modeller og priser, og tjek, hvad montering koster."
+    : "Heatnow.dk viser priser på selve anlægget fra flere mærker. Montering kommer oveni, så få den med i regnestykket.";
 ---
 
-<aside
-  class:list={["lead-cta", variant === "inline" && "lead-cta--inline"]}
-  data-affiliate-slot={slotKey}
-  aria-label="Få 3 gratis tilbud på varmepumpe"
->
+<aside class="lead-cta lead-cta--inline" data-affiliate-slot={slotKey} aria-label="Annonce: varmepumper hos Heatnow.dk">
   <div class="lead-cta__body">
-    <span class="lead-cta__eyebrow">Gratis tilbudstjeneste</span>
-    <h3 class="lead-cta__title">{heading}</h3>
-    <p class="lead-cta__text">{body}</p>
-    <ul class="lead-cta__list">
-      {bullets.map((b) => <li>{b}</li>)}
-    </ul>
+    <span class="lead-cta__eyebrow">Annonce</span>
+    <h3 class="lead-cta__title">{title}</h3>
+    <p class="lead-cta__text">{text}</p>
   </div>
   <div class="lead-cta__action">
-    <a
-      class="btn btn-accent btn-lg lead-cta__btn"
-      href="#faa-tilbud"
-      data-affiliate-link={slotKey}
-      rel="nofollow sponsored"
-    >
-      Få 3 gratis tilbud
+    <a class="btn btn-accent btn-lg lead-cta__btn" href={href} target="_blank" rel="sponsored nofollow noopener">
+      Se udvalget hos Heatnow
     </a>
-    <span class="lead-cta__note">Svar inden for 1–2 hverdage</span>
+    <span class="lead-cta__note">Reklame · Heatnow.dk</span>
   </div>
 </aside>

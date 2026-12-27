@@ -1,6 +1,7 @@
 ---
 import Photo from "./Photo.astro";
 import LeadCta from "./LeadCta.astro";
+import { PHOTOS, creditHtml } from "../data/photos";
 import { lucide } from "../lib/icons";
 import {
   type Article,
@@ -61,21 +62,27 @@ const faqSchema =
     <figure class="article__hero">
       <Photo
         file={article.hero.file}
-        alt={article.hero.alt}
+        alt={PHOTOS[article.hero.file].alt}
         width={1200}
         height={720}
         loading="eager"
         class="article__hero-img"
       />
+      <figcaption set:html={creditHtml(article.hero.file)} />
     </figure>
   </div>
 
   <div class="container prose">
-    <LeadCta slotKey="article-top" variant="inline" />
-
     <Fragment set:html={article.body} />
 
-    <LeadCta slotKey="article-mid" />
+    {
+      !article.body.includes("partner-box") && (
+        <LeadCta
+          slotKey="article-mid"
+          type={article.slug === "varmepumpe-til-sommerhus" ? "luft" : "vand"}
+        />
+      )
+    }
 
     {
       article.faq.length > 0 && (

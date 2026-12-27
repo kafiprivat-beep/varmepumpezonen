@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Photo from "../../components/Photo.astro";
 import LeadCta from "../../components/LeadCta.astro";
 import { lucide } from "../../lib/icons";
+import { PHOTOS, creditHtml } from "../../data/photos";
 import { getPillar, getSupportArticles, articleUrl } from "../../data/articles";
 
 const pillar = getPillar();
@@ -13,19 +14,19 @@ const supports = [...getSupportArticles()].sort((a, b) =>
 
 <BaseLayout
   title="Varmepumpe-artikler: guides om pris, tilskud og typer"
-  description="Alle vores guides om varmepumper: priser inkl. montering, tilskud 2026, luft-til-vand vs. luft-til-luft, dimensionering, støj, drift og bedste mærker."
+  description="Alle vores guides om varmepumper: priser inkl. montering, tilskud og fradrag, luft-til-vand mod luft-til-luft, dimensionering, støj, drift og valg af mærke."
 >
   <section class="section">
     <div class="container">
       <p class="breadcrumb"><a href="/">Forside</a> › <span>Artikler</span></p>
       <h1 class="section-title">Guides om varmepumper</h1>
       <p class="section-subtitle">
-        Bliv klogere på typer, priser, tilskud og drift — før du henter tilbud.
+        Ti guides om typer, priser, tilskud, støj og drift. Læs dem, før du henter tilbud.
       </p>
 
       <a href={articleUrl(pillar)} class="pillar-banner">
         <div class="pillar-banner__media">
-          <Photo file={pillar.hero.file} alt={pillar.hero.alt} width={900} height={600} />
+          <Photo file={pillar.hero.file} alt={PHOTOS[pillar.hero.file].alt} width={900} height={600} />
         </div>
         <div class="pillar-banner__body">
           <span class="chip">Start her · Stor guide</span>
@@ -56,6 +57,7 @@ const supports = [...getSupportArticles()].sort((a, b) =>
 
       <div style="margin-top:2.5rem;">
         <LeadCta slotKey="artikler-index" />
+        <p class="photo-credit">Foto ved den store guide: <Fragment set:html={creditHtml(pillar.hero.file)} /></p>
       </div>
     </div>
   </section>

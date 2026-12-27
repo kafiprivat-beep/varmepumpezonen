@@ -4,8 +4,8 @@
 // undgår ekstra content-collection-opsætning. Al intern linking (pillar ↔
 // support) sker via slugs, der resolves til URL'er af helperne nederst.
 //
-// Priser, tilskud og besparelser er research'et pr. 2026 (se pillar-guiden).
-// Tallene er vejledende og skal altid tjekkes mod aktuelt tilbud.
+// Priser, tilskud og tekniske tal er tjekket 27/12-2026 hos SparEnergi
+// (Energistyrelsen), skat.dk, KEFM og Heatnow.dk.
 
 export interface Faq {
   q: string;
@@ -19,7 +19,7 @@ export interface Article {
   description: string;
   /** Kort emne-label til kort og brødkrummer. */
   category: string;
-  hero: { file: string; alt: string };
+  hero: { file: string };
   /** ISO-dato (YYYY-MM-DD). */
   updated: string;
   readMinutes: number;
@@ -33,14 +33,13 @@ export interface Article {
   pillar?: boolean;
 }
 
-/** In-body figur fra Wikimedia Commons med onerror-fallback. */
-function fig(file: string, alt: string, caption: string): string {
-  const src = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(
-    file,
-  )}?width=1200`;
-  return `<figure><img src="${src}" alt="${alt}" width="1200" height="800" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/images/fallback.svg';this.classList.add('photo--fallback')"/><figcaption>${caption}</figcaption></figure>`;
-}
+import { PHOTOS, photoSrc, creditHtml } from "./photos";
 
+/** In-body figur fra Wikimedia Commons med synlig kreditering. */
+function fig(file: string, caption: string): string {
+  const alt = PHOTOS[file].alt;
+  return `<figure><img src="${photoSrc(file)}" alt="${alt}" width="1200" height="800" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/images/fallback.svg';this.classList.add('photo--fallback')"/><figcaption>${caption} ${creditHtml(file)}</figcaption></figure>`;
+}
 
 /** Partner-ads-link (partnerid 22327, uid = sitet) med korrekt rel. */
 function pa(bannerid: number, url: string, text: string): string {
@@ -48,15 +47,26 @@ function pa(bannerid: number, url: string, text: string): string {
 }
 const H = (slug: string) => `https://heatnow.dk/produkt/${slug}/`;
 
-/** Produktboks med konkrete varmepumper hos Heatnow. */
+/** Officiel kilde (ingen annonce). */
+function ext(url: string, text: string): string {
+  return `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+}
+const SE = "https://sparenergi.dk/privat/";
+const PULJE = SE + "soeg-tilskud/varm-op-til-soege-tilskud-til-en-varmepumpe";
+const SKAT = "https://skat.dk/borger/fradrag/servicefradrag/haandvaerkerfradrag";
+const AFTALE = "https://www.kefm.dk/aktuelt/nyheder/2026/nov/ny-aftale-skal-goere-danmark-groennere-i-stuerne-og-paa-vejene";
+
+/** Produktboks med konkrete luft-til-luft varmepumper hos Heatnow. */
 function heatnowBox(items: [string, string, string][]): string {
-  return `<aside class="partner-box"><p class="partner-box__title">Konkrete modeller du kan købe</p><ul>${items
+  return `<aside class="partner-box"><p class="partner-box__title">Luft-til-luft varmepumper du kan købe</p><ul>${items
     .map(([slug, name, note]) => `<li>${pa(114836, H(slug), name)} — ${note}</li>`)
-    .join("")}</ul><p class="partner-box__note">Links til Heatnow.dk er annoncelinks; vi får en lille provision, hvis du køber. Prisen er den samme for dig.</p></aside>`;
+    .join("")}</ul><p class="partner-box__note">Priser set 27. december 2026. Links til Heatnow.dk er annoncelinks; vi får en lille provision, hvis du køber. Prisen er den samme for dig.</p></aside>`;
 }
 
 const PILLAR_LINK =
   '<a href="/varmepumpe-guide/">den store varmepumpe-guide</a>';
+
+const UPDATED = "2026-12-27";
 
 // ===========================================================================
 // PILLAR
@@ -64,34 +74,31 @@ const PILLAR_LINK =
 const pillar: Article = {
   slug: "varmepumpe-guide",
   pillar: true,
-  title: "Varmepumpe 2026: Komplet guide til typer, pris og tilskud",
+  title: "Varmepumpe: Komplet guide til typer, pris og tilskud",
   description:
-    "Alt om varmepumper i 2026: luft-luft, luft-vand og jordvarme, priser inkl. montering, årlige besparelser vs. gas og olie, tilskud (27.000 kr.) og størrelsesguide.",
+    "Luft-til-luft, luft-til-vand eller jordvarme? Se hvad de koster, hvad du kan spare, reglerne for støj og eftersyn, og hvordan tilskuddet ser ud i 2027.",
   category: "Guide",
-  hero: {
-    file: "Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg",
-    alt: "Udendørs varmepumpe monteret ved facaden på et dansk parcelhus",
-  },
-  updated: "2026-07-11",
-  readMinutes: 14,
+  hero: { file: "Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg" },
+  updated: UPDATED,
+  readMinutes: 7,
   excerpt:
-    "Den komplette guide til varmepumper i 2026 — typer, priser inkl. montering, besparelser, tilskud og dimensionering samlet ét sted.",
+    "Typer, priser, besparelser, tilskud, støj og eftersyn samlet ét sted.",
   faq: [
     {
-      q: "Hvad koster en varmepumpe i 2026?",
-      a: "En luft-til-luft varmepumpe koster typisk 12.000–25.000 kr. inkl. montering. En luft-til-vand varmepumpe til et parcelhus ligger oftest på 90.000–150.000 kr. inkl. montering, og jordvarme på 120.000–180.000 kr. Prisen afhænger af husets størrelse, varmebehov og eksisterende varmesystem.",
+      q: "Hvad koster en varmepumpe?",
+      a: "SparEnergi angiver 15.000–30.000 kr. inkl. installation for en luft-til-luft varmepumpe, typisk 100.000–130.000 kr. for luft-til-vand og typisk 130.000–200.000 kr. for jordvarme.",
     },
     {
       q: "Hvor meget kan jeg spare med en varmepumpe?",
-      a: "De fleste sparer 5.000–10.000 kr. om året ved at skifte fra gas, og markant mere ved skifte fra olie eller elvarme — helt op til 15.000–25.000 kr. årligt. Besparelsen svarer typisk til 40–60 % af varmeregningen.",
+      a: "I forhold til opvarmning med el eller gas angiver SparEnergi op til 70 % for luft-til-vand og jordvarme og op til 40 % for luft-til-luft. Din egen besparelse afhænger af hus, forbrug og priser.",
     },
     {
-      q: "Hvor meget er tilskuddet til varmepumpe i 2026?",
-      a: "Varmepumpepuljen giver i 2026 et fast tilskud på 27.000 kr. til at udskifte olie- eller gasfyr med en luft-til-vand varmepumpe eller jordvarme. Derudover kan du bruge håndværkerfradraget på op til 9.000 kr. pr. voksen — men ikke på samme arbejde som puljetilskuddet.",
+      q: "Kan man få tilskud til en varmepumpe lige nu?",
+      a: "Nej. Varmepumpepuljen er lukket, fordi alle midler er givet ud. Den forventes at åbne igen i 1. kvartal 2027. I 2026 var tilskuddet 27.000 kr.",
     },
     {
-      q: "Hvilken varmepumpe er bedst til mit hus?",
-      a: "Har du vandbårne radiatorer eller gulvvarme, er en luft-til-vand varmepumpe oftest det rette valg. Har du elvarme eller vil supplere, er luft-til-luft billigst. Jordvarme giver den højeste effektivitet, men kræver plads og en større investering.",
+      q: "Hvilken varmepumpe passer til mit hus?",
+      a: "Har du radiatorer eller gulvvarme med vand, kan du vælge luft-til-vand eller jordvarme. Har du ikke et vandbårent anlæg, eller skal du varme et sommerhus, er luft-til-luft oplagt.",
     },
   ],
   related: [
@@ -103,135 +110,59 @@ const pillar: Article = {
     "faa-3-tilbud-tjekliste",
   ],
   body: `
-<p class="lead">En varmepumpe er i 2026 en af de bedste investeringer, du kan lave i dit hus. Den halverer typisk varmeregningen, øger boligens værdi og skærer markant i CO₂-udledningen. Men hvilken type skal du vælge, hvad koster det, og hvor meget kan du få i tilskud? Denne guide samler det hele — så du kan træffe et oplyst valg, før du henter tilbud.</p>
+<p class="lead">En varmepumpe flytter varme fra luften eller jorden ind i huset og bruger kun strøm til at flytte den. Her får du de tre typer, priserne, reglerne og status på tilskuddet, så du ved, hvad du skal spørge installatøren om.</p>
 
-<p>Interessen for varmepumper er større end nogensinde i 2026. Stigende og svingende priser på olie og gas, den grønne omstilling og et forhøjet statstilskud har fået titusindvis af danske husstande til at skifte de seneste år. For de fleste boligejere med olie- eller gasfyr er spørgsmålet ikke længere <em>om</em> de skal skifte til varmepumpe, men <em>hvornår</em> og <em>hvilken</em>. Denne guide giver dig svaret — trin for trin.</p>
-
-<h2 id="hvad-er-en-varmepumpe">Hvad er en varmepumpe — og hvorfor er den så effektiv?</h2>
-<p>En varmepumpe flytter varme fra omgivelserne (udeluft, jord eller grundvand) ind i huset frem for at skabe varme ved forbrænding. Den bruger el til at drive en kompressor, men leverer langt mere varme, end den bruger strøm. Forholdet mellem afgivet varme og forbrugt el kaldes <strong>COP</strong> (Coefficient of Performance). En årsgennemsnitlig værdi kaldes <strong>SCOP</strong>.</p>
-<p>En moderne varmepumpe har typisk en SCOP på 3–5. Det betyder, at for hver kilowatt-time strøm, den bruger, giver den 3–5 kWh varme retur. Til sammenligning giver et elradiator-panel præcis 1 kWh varme pr. kWh strøm. Det er den effektivitet, der gør varmepumpen så billig i drift.</p>
-<p>Teknisk set fungerer en varmepumpe som et omvendt køleskab. Et kølemiddel cirkulerer i et lukket kredsløb gennem fire dele: en <strong>fordamper</strong>, en <strong>kompressor</strong>, en <strong>kondensator</strong> og en <strong>ekspansionsventil</strong>. Kølemidlet optager varme fra omgivelserne i fordamperen — selv ved minusgrader er der energi i luften — fordamper, komprimeres til høj temperatur og afgiver så varmen til huset i kondensatoren. Nyere pumper bruger i stigende grad det naturlige kølemiddel R290 (propan), der har en meget lav klimapåvirkning og klarer høje fremløbstemperaturer godt. Effektiviteten falder, jo koldere det er ude, og jo varmere vand pumpen skal levere — derfor er både korrekt dimensionering og en lav fremløbstemperatur afgørende for økonomien.</p>
-${fig("Heat_pump_on_a_wall.jpg", "Nærbillede af udedelen på en luft-til-vand varmepumpe", "Udedelen optager varme fra udeluften — selv ved frostgrader er der energi at hente.")}
+<h2 id="hvad-er-en-varmepumpe">Hvorfor en varmepumpe er billig i drift</h2>
+<p>En varmepumpe producerer ${ext(SE + "tid-til-skifte-varmekilde/installation-og-placering-af-varmepumpe", "3 til 6 kWh varme med 1 kWh el")}. Den virker også i kolde perioder, fordi der altid er energi i luft og jord. Jo lavere temperatur vandet til radiatorer eller gulvvarme skal have, desto mere effektivt kører den.</p>
+${fig("Heat_pump_on_a_wall.jpg", "Indedelen til en luft-til-luft varmepumpe sidder højt på væggen.")}
 
 <h2 id="typer">De tre typer varmepumper</h2>
-<p>Der findes tre hovedtyper. Valget afhænger af, hvordan dit hus varmes op i dag, hvor meget plads du har, og hvor stor en investering du er klar til.</p>
-
 <h3 id="luft-luft">1. Luft-til-luft varmepumpe</h3>
-<p>Optager varme fra udeluften og blæser den ind i boligen som varm luft via en eller flere indedele. Den er billigst i indkøb og hurtig at installere, men varmer kun de rum, hvor der sidder en indedel, og kan ikke lave varmt brugsvand. Ideel som supplement i huse med elvarme eller brændeovn, og til sommerhuset. Læs mere om forskellen i vores guide til <a href="/artikler/luft-til-luft-vs-luft-til-vand/">luft-til-luft vs. luft-til-vand</a>.</p>
-
+<p>Henter varme fra udeluften og blæser den ind i rummet. Den kræver ikke radiatorer, men den laver ikke varmt brugsvand, og varmen kommer først og fremmest i det rum, hvor indedelen hænger. God til sommerhuset eller som supplement i helårshuset. Læs mere i sammenligningen af <a href="/artikler/luft-til-luft-vs-luft-til-vand/">luft-til-luft og luft-til-vand</a>.</p>
 <h3 id="luft-vand">2. Luft-til-vand varmepumpe</h3>
-<p>Optager også varme fra udeluften, men afgiver den til husets vandbårne varmesystem — radiatorer og gulvvarme — og laver samtidig varmt brugsvand. Det er den mest solgte type i Danmark og det naturlige valg, når du udskifter et olie- eller gasfyr. En luft-til-vand varmepumpe dækker hele husets opvarmning året rundt.</p>
-
+<p>Henter også varme fra udeluften, men sender den ud i radiatorer eller gulvvarme og laver varmt vand. Den kræver et vandbårent anlæg og plads til en udedel.</p>
 <h3 id="jordvarme">3. Jordvarme (væske-til-vand)</h3>
-<p>Henter varme fra jorden via slanger gravet ned i haven (eller en boring). Jordens temperatur er stabil året rundt, så jordvarme har den højeste effektivitet (SCOP ofte 4–5) og de laveste driftsudgifter. Til gengæld er investeringen størst, og det kræver haveareal til jordslangerne — typisk 250–400 m² for et parcelhus.</p>
-<p>Kort fortalt kan du bruge disse fordele og ulemper til at indsnævre valget:</p>
-<ul>
-<li><strong>Luft-til-luft:</strong> + billigst og hurtigst at installere, god som supplement · − ingen varmt vand, varmer kun de rum, hvor der sidder en indedel.</li>
-<li><strong>Luft-til-vand:</strong> + dækker hele huset og varmt vand, berettiget til tilskud, moderat investering · − lidt lavere effektivitet end jordvarme, udedel afgiver støj.</li>
-<li><strong>Jordvarme:</strong> + højeste effektivitet og laveste drift, ingen synlig udedel, lang levetid · − dyrest, kræver stort haveareal eller boring, mere gravearbejde.</li>
-</ul>
+<p>Henter varmen fra slanger i jorden og giver lidt mere varme for pengene end luft-til-vand. Der er ingen støjende udedel. Vandrette slanger kræver mindst 300 m² ubebygget grund. ${ext(SE + "saadan-faar-du-jordvarmepumpe", "Vertikal jordvarme")} bores typisk 100–200 meter ned og kræver kun omkring 1 m², men den er dyrere, og kommunen giver oftere afslag på grund af hensynet til drikkevandet. Al jordvarme skal godkendes af kommunen, før arbejdet går i gang.</p>
 
 <figure><table>
-<thead><tr><th>Type</th><th>SCOP</th><th>Pris inkl. montering</th><th>Varmt vand?</th><th>Bedst til</th></tr></thead>
+<thead><tr><th>Type</th><th>Typisk pris at etablere</th><th>Spar op til (mod el eller gas)</th><th>Varmt vand</th></tr></thead>
 <tbody>
-<tr><td>Luft-til-luft</td><td>4–5</td><td>12.000–25.000 kr.</td><td>Nej</td><td>Supplement, elvarme, sommerhus</td></tr>
-<tr><td>Luft-til-vand</td><td>3–4</td><td>90.000–150.000 kr.</td><td>Ja</td><td>Udskiftning af olie/gas i parcelhus</td></tr>
-<tr><td>Jordvarme</td><td>4–5</td><td>120.000–180.000 kr.</td><td>Ja</td><td>Store huse, lavt varmebehov, stor grund</td></tr>
+<tr><td>Luft-til-luft</td><td>15.000–40.000 kr.</td><td>40 %</td><td>Nej</td></tr>
+<tr><td>Luft-til-vand</td><td>100.000–130.000 kr.</td><td>70 %</td><td>Ja</td></tr>
+<tr><td>Jordvarme</td><td>130.000–200.000 kr.</td><td>70 %</td><td>Ja</td></tr>
 </tbody>
-</table><figcaption>Vejledende sammenligning af de tre varmepumpetyper (2026-priser).</figcaption></figure>
+</table><figcaption>Kilde: ${ext(SE + "tid-til-skifte-varmekilde/hvilken-type-varmepumpe-skal-du-vaelge", "SparEnergis guide til valg af varmepumpe")}. Det nederste af prisspændet for luft-til-luft stammer fra SparEnergis side om den type.</figcaption></figure>
 
-<h2 id="pris">Varmepumpe pris 2026 — inkl. montering</h2>
-<p>Prisen på en varmepumpe afhænger af type, effekt, mærke og hvor meget tilpasning dit hus kræver. Herunder er de typiske prisintervaller <em>inklusive</em> montering i 2026. Vi går i dybden i vores artikel om <a href="/artikler/varmepumpe-pris-montering-2026/">varmepumpe pris inkl. montering</a>.</p>
-<ul>
-<li><strong>Luft-til-luft:</strong> 12.000–25.000 kr. En enkelt indedel i den lave ende, flere indedele (multisplit) i den høje.</li>
-<li><strong>Luft-til-vand:</strong> 90.000–150.000 kr. for et typisk parcelhus på 130–160 m². Selve pumpen udgør 40.000–70.000 kr., resten er installation, buffertank, rørføring og el-arbejde.</li>
-<li><strong>Jordvarme:</strong> 120.000–180.000 kr. Nedgravning af jordslanger eller boring er den store meromkostning i forhold til luft-til-vand.</li>
-</ul>
-<p>Prisen drives især af tre ting: husets varmebehov (og dermed pumpens effekt), hvor let det gamle anlæg kan nedtages og kobles fra, og hvor meget dit varmesystem eventuelt skal tilpasses. Skal enkelte radiatorer opgraderes, eller skal der etableres gulvvarme i udvalgte rum, lægges det oveni. Vær også opmærksom på, at den annoncerede "fra"-pris sjældent er den, du ender med — bed altid om en samlet, specificeret pris inkl. montering, så du kan sammenligne tilbud ærligt. Vores guide til <a href="/artikler/varmepumpe-pris-montering-2026/">pris inkl. montering</a> gennemgår hver post i regningen.</p>
-<p>Husk, at tilskud på 27.000 kr. og håndværkerfradrag kan trække den reelle pris betydeligt ned — mere om det længere nede.</p>
+<h2 id="pris">Hvad koster en varmepumpe?</h2>
+<p>Priserne i tabellen dækker hele etableringen. Vertikal jordvarme koster typisk 250.000–350.000 kr., mens vandret jordvarme ligger omkring 150.000 kr. Hvad der skal stå i regningen, kan du se i <a href="/artikler/varmepumpe-pris-montering-2026/">prisoversigten for varmepumper inkl. montering</a>.</p>
 
-<h2 id="besparelse">Årlige besparelser vs. gas, olie og elvarme</h2>
-<p>Den helt store gevinst er driftsbesparelsen. Hvor meget du sparer, afhænger af, hvad du skifter <em>fra</em>. Jo dyrere og mindre effektiv din nuværende varmekilde er, desto større er besparelsen.</p>
-<figure><table>
-<thead><tr><th>Skifter fra</th><th>Typisk årlig varmeudgift før</th><th>Efter varmepumpe</th><th>Årlig besparelse</th></tr></thead>
-<tbody>
-<tr><td>Oliefyr</td><td>22.000–30.000 kr.</td><td>8.000–12.000 kr.</td><td>~14.000–20.000 kr.</td></tr>
-<tr><td>Gasfyr</td><td>16.000–22.000 kr.</td><td>8.000–11.000 kr.</td><td>~7.000–12.000 kr.</td></tr>
-<tr><td>Elvarme (panelovne)</td><td>25.000–35.000 kr.</td><td>9.000–13.000 kr.</td><td>~15.000–25.000 kr.</td></tr>
-</tbody>
-</table><figcaption>Vejledende besparelser for et gennemsnitligt parcelhus. De faktiske tal afhænger af varmebehov, elpris og pumpens effektivitet.</figcaption></figure>
-<p>Med tilskud og de årlige besparelser er den typiske <strong>tilbagebetalingstid 5–10 år</strong> for en luft-til-vand varmepumpe. Derefter er der ren besparelse i resten af pumpens levetid på 15–20 år.</p>
-<p><strong>Et konkret regneeksempel:</strong> En familie i et parcelhus på 150 m² med oliefyr bruger ca. 26.000 kr. om året på varme. De installerer en luft-til-vand varmepumpe til 120.000 kr., får 27.000 kr. i tilskud fra varmepumpepuljen og trækker yderligere ca. 9.000 kr. fra i håndværkerfradrag — så den reelle investering er ca. 84.000 kr. Efter skiftet falder varmeudgiften til ca. 10.000 kr. om året, altså en årlig besparelse på ~16.000 kr. Investeringen er dermed tjent hjem på lidt over fem år, hvorefter familien sparer omkring 16.000 kr. hvert eneste år. Tallene er vejledende, men illustrerer, hvorfor så mange skifter netop nu.</p>
-
-<h2 id="tilskud">Tilskud og fradrag i 2026</h2>
-<p>Der er to store ordninger, du bør kende. Vi uddyber begge — inkl. ansøgning og betingelser — i guiden om <a href="/artikler/varmepumpe-tilskud-fradrag-2026/">varmepumpe tilskud og fradrag</a>.</p>
-<h3 id="varmepumpepuljen">Varmepumpepuljen 2026</h3>
-<p>Energistyrelsens varmepumpepulje giver i 2026 et <strong>fast tilskud på 27.000 kr.</strong> til at udskifte et olie- eller gasfyr med en luft-til-vand varmepumpe eller jordvarme. Det er en forhøjelse fra 17.000 kr. i 2025, og beløbet er nu det samme uanset pumpetype. Puljen åbnede 5. februar 2026, blev midlertidigt opbrugt i maj, og genåbnede 2. juli 2026 efter en ekstra bevilling på 200 mio. kr. Ansøgninger behandles efter først-til-mølle, så tjek altid puljens aktuelle status, inden du regner med tilskuddet.</p>
+<h2 id="tilskud">Tilskud og fradrag</h2>
+<h3 id="varmepumpepuljen">Varmepumpepuljen</h3>
+<p>Puljen er ${ext(PULJE, "lukket for ansøgninger")}, fordi alle midler er givet ud. Den forventes at åbne igen i 1. kvartal 2027, og der er ${ext(AFTALE, "aftalt 267,5 millioner kr. til puljen i 2027")}. I 2026 var tilskuddet 27.000 kr. til både luft-til-vand og jordvarme. Du må ikke indgå en bindende aftale, før du har fået tilsagn.</p>
 <h3 id="haandvaerkerfradrag">Håndværkerfradraget</h3>
-<p>Håndværkerfradraget er tilbage og gælder til og med 2027. I 2026 kan hver voksen i husstanden trække op til <strong>9.000 kr.</strong> fra i skat for <em>arbejdslønnen</em> ved installation af en varmepumpe (ikke materialer). Vær opmærksom: du kan ikke bruge både varmepumpepuljen og håndværkerfradraget på det <em>samme</em> arbejde — men et par kan tilsammen få op til 18.000 kr. i fradrag på den del, puljen ikke dækker.</p>
+<p>${ext(SKAT, "Håndværkerfradraget")} er op til 9.200 kr. pr. person i 2027 (9.000 kr. i 2026) og gælder kun arbejdsløn. Værdien i sparet skat er ca. 26 %. Får du tilskud fra puljen, må du ikke også bruge fradraget på samme projekt. Alle detaljer står i guiden til <a href="/artikler/varmepumpe-tilskud-fradrag-2026/">tilskud og fradrag til varmepumpe</a>.</p>
 
-<h2 id="stoerrelse">Størrelsesguide: hvilken effekt skal du vælge?</h2>
-<p>En varmepumpe skal dimensioneres efter husets faktiske varmebehov. Vælger du for lille, kan den ikke følge med på de koldeste dage. Vælger du for stor, "takter" den unødigt og slider på kompressoren. En tommelfingerregel for et rimeligt isoleret parcelhus:</p>
-<ul>
-<li><strong>Under 120 m²:</strong> typisk 4–6 kW varmepumpe.</li>
-<li><strong>120–180 m²:</strong> typisk 6–9 kW.</li>
-<li><strong>Over 180 m² eller ældre/dårligt isoleret hus:</strong> 9–12 kW eller mere.</li>
-</ul>
-<p>Det præcise behov beregnes ud fra husets varmetabsberegning, isoleringsstand og ønsket fremløbstemperatur. En dygtig installatør laver altid en konkret dimensionering — læs hvorfor det er afgørende i vores guide til <a href="/artikler/dimensionering-af-varmepumpe/">dimensionering af varmepumpe</a>.</p>
-<p>Effekten hænger tæt sammen med, hvor varmt vand pumpen skal levere. Kan dit varmesystem nøjes med en lav fremløbstemperatur på 35–45 °C — for eksempel med gulvvarme eller rigeligt dimensionerede radiatorer — arbejder pumpen mest effektivt, og du kan ofte vælge en mindre og billigere model. Kræver huset derimod 55–65 °C, stiger både effektbehov og driftsudgift. En korrekt dimensioneret buffertank hjælper desuden pumpen med at køre længe og jævnt ad gangen frem for at tænde og slukke konstant, hvilket forlænger kompressorens levetid.</p>
+<h2 id="stoerrelse">Hvor stor skal den være?</h2>
+<p>Størrelsen skal passe til husets varmebehov, og det bør installatøren vurdere ud fra netop dit hus. Læs, hvad du skal have svar på, i guiden til <a href="/artikler/dimensionering-af-varmepumpe/">dimensionering af varmepumpe</a>.</p>
 
 <h2 id="fjernvarme">Varmepumpe eller fjernvarme?</h2>
-<p>Bor du et sted, hvor der er — eller snart kommer — fjernvarme, bør du sammenligne de to løsninger, før du beslutter dig. Fjernvarme kræver ingen investering i eget anlæg og næsten ingen vedligeholdelse, men du er bundet til fjernvarmeselskabets priser og skal betale tilslutningsbidrag. En varmepumpe giver dig fuld kontrol over din egen varmeforsyning og er ofte billigst i drift, men kræver en større investering og lidt vedligehold. Er der ikke udsigt til fjernvarme i dit område inden for en overskuelig årrække, er en varmepumpe næsten altid det rette valg, hvis du skal væk fra olie eller gas. Er fjernvarme lige om hjørnet, kan det betale sig at vente — men husk, at ventetiden også koster på den dyre, gamle varmekilde.</p>
+<p>Tjek først, om der er eller planlægges fjernvarme på din adresse. I så fald kan du ikke få tilskud fra Varmepumpepuljen til en varmepumpe.</p>
 
-<h2 id="vaelg">Sådan vælger du den rigtige varmepumpe</h2>
+<h2 id="vaelg">Sådan kommer du fra idé til installation</h2>
 <ol>
-<li><strong>Kortlæg dit varmesystem.</strong> Har du vandbårne radiatorer/gulvvarme (→ luft-til-vand eller jordvarme) eller elvarme (→ luft-til-luft eller luft-til-vand)?</li>
-<li><strong>Vurder din grund og plads.</strong> Jordvarme kræver haveareal; luft-baserede løsninger kræver plads til en udedel, der støjer lidt.</li>
-<li><strong>Sæt et budget — og medregn tilskud.</strong> 27.000 kr. fra puljen ændrer regnestykket markant.</li>
-<li><strong>Vælg mærke og effekt sammen med en installatør.</strong> Se vores oversigt over <a href="/artikler/bedste-varmepumpe-maerker/">bedste varmepumpe-mærker</a>.</li>
-<li><strong>Hent altid mindst tre tilbud.</strong> Priser og løsningsforslag varierer meget — brug vores <a href="/artikler/faa-3-tilbud-tjekliste/">tjekliste til 3 tilbud</a>.</li>
+<li><strong>Se på dit varmeanlæg.</strong> Vandbårne radiatorer eller gulvvarme peger på luft-til-vand eller jordvarme.</li>
+<li><strong>Tjek grunden.</strong> Der skal være plads til udedel eller jordslanger, og lokalplan eller servitutter kan stille krav.</li>
+<li><strong>Vælg model.</strong> Varmepumperne på ${ext("https://sparenergi.dk/varmepumpelisten", "Energistyrelsens varmepumpeliste")} overholder lovkravene og er testet af et uafhængigt laboratorium.</li>
+<li><strong>Hent flere tilbud</strong> fra VE-godkendte installatører. Brug <a href="/artikler/faa-3-tilbud-tjekliste/">tjeklisten til varmepumpetilbud</a>.</li>
+<li><strong>Søg tilskud</strong>, når puljen åbner, og vent på tilsagn, før du bestiller.</li>
 </ol>
+<p>Du må ikke selv installere en varmepumpe. Du må gerne selv bygge afskærmning om udedelen og gøre klar til gravearbejdet.</p>
 
-<h2 id="installation">Sådan foregår installationen</h2>
-<p>En luft-til-vand installation tager typisk 1–3 arbejdsdage. Forløbet ser normalt sådan ud:</p>
-<ol>
-<li><strong>Besigtigelse og dimensionering.</strong> Installatøren gennemgår husets varmesystem, isolering og radiatorer og beregner det rette effektbehov. Det er her, grundlaget for en effektiv drift lægges.</li>
-<li><strong>Ansøgning om tilskud.</strong> Søg varmepumpepuljen og få tilsagn, <em>inden</em> arbejdet går i gang — mange installatører hjælper med ansøgningen.</li>
-<li><strong>Nedtagning af det gamle fyr.</strong> Olie- eller gasfyret og eventuelt olietanken fjernes og bortskaffes.</li>
-<li><strong>Opstilling.</strong> Udedelen placeres på et fundament eller vægbeslag, og indedel/buffertank og varmtvandsbeholder monteres inde.</li>
-<li><strong>Tilslutning og indregulering.</strong> Pumpen kobles til varmesystemet og el, fyldes, og varmekurven finjusteres, så fremløbstemperaturen bliver så lav som muligt.</li>
-</ol>
-<p>Selve indreguleringen er ofte undervurderet: en pumpe, der er sat op korrekt og kører med en lav, jævn fremløbstemperatur, kan let bruge 15–20 % mindre strøm end den samme pumpe, der er sjusket indstillet. Bed derfor altid om, at installatøren dokumenterer den indstillede varmekurve.</p>
+<h2 id="stoej-placering">Støj og placering</h2>
+<p>Udedelen må højst støje med 35 dB i skellet mod naboen. Få installatøren til at regne på placeringen, og læs rådene om <a href="/artikler/stoej-fra-varmepumpe/">støj fra varmepumpe</a>.</p>
 
-<h2 id="driftsoekonomi">Driftsøkonomi: elpris, afgifter og smart styring</h2>
-<p>Fordi en varmepumpe kører på strøm, betyder elprisen meget for driftsøkonomien. Elafgiften til opvarmning er reduceret, hvilket gør varmepumpevarme billigere, end den ellers ville være. Du kan yderligere sænke regningen ved at udnytte, at elprisen svinger over døgnet:</p>
-<ul>
-<li><strong>Timeafregning (spotpris):</strong> Med en variabel elaftale kan pumpen med fordel producere mest varme, når strømmen er billigst — typisk om natten og midt på dagen.</li>
-<li><strong>Smart styring:</strong> Mange moderne varmepumper kan styre driften efter elprisen automatisk og "lade" husets og buffertankens varme op i de billige timer.</li>
-<li><strong>Egen solcelleproduktion:</strong> Har du solceller, kan pumpen prioritere at køre, når solen leverer gratis strøm.</li>
-</ul>
-<p>Samlet set er den typiske tilbagebetalingstid for en luft-til-vand varmepumpe 5–10 år, når du medregner tilskud og de årlige besparelser. Med en levetid på 15–20 år er der mange års ren besparelse tilbage, efter investeringen er tjent hjem.</p>
-
-<h2 id="stoej-placering">Støj, placering og nabohensyn</h2>
-<p>Luft-baserede varmepumper har en udedel med en ventilator, der laver lyd. Moderne modeller er blevet markant mere lydsvage, men placeringen er afgørende. Hold god afstand til skel og til soveværelsesvinduer — både dine egne og naboens — og undgå at rette udedelen mod en hård mur, der reflekterer lyden. I boligområder gælder vejledende støjgrænser ved naboskel, som kommunen håndhæver. Vælg gerne en model med "silent mode" til natdrift, og monter udedelen på vibrationsdæmpende fødder. Vi går i dybden i guiden om <a href="/artikler/stoej-fra-varmepumpe/">støj fra varmepumpe</a>.</p>
-
-<h2 id="vedligehold">Vedligeholdelse og levetid</h2>
-<p>En varmepumpe kræver kun lidt vedligehold. På en luft-til-luft varmepumpe renser du selv indedelens filtre nogle gange om året, og på alle typer holder du udedelen fri for blade, sne og is. Derudover bør anlægget have et professionelt servicetjek hvert 1.–2. år, hvor teknikeren kontrollerer kølemiddeltryk, kompressor og indregulering. Et velvedligeholdt anlæg bevarer sin høje effektivitet og dermed den lave driftsudgift i hele levetiden. Se den fulde tjekliste i vores guide til <a href="/artikler/varmepumpe-drift-vedligehold/">drift og vedligehold</a>.</p>
-
-<h2 id="vaerdi">Boligværdi, energimærke og finansiering</h2>
-<p>En varmepumpe er ikke kun en driftsbesparelse — den løfter typisk også boligens energimærke og dermed dens værdi ved et salg. Køberne kigger i stigende grad på de forventede varmeudgifter, og et hus med en moderne varmepumpe fremstår billigere og mere fremtidssikret end et med olie- eller gasfyr. Har du ikke hele investeringen liggende, tilbyder mange banker og realkreditinstitutter grønne lån til energiforbedringer, ofte til en favorabel rente. Regn på totaløkonomien: den månedlige ydelse på et grønt lån er for mange lavere end den besparelse, varmepumpen giver på varmeregningen — så projektet kan reelt være udgiftsneutralt fra dag ét.</p>
-
-<h2 id="fejl">5 typiske fejl — og hvordan du undgår dem</h2>
-<ol>
-<li><strong>At vælge efter pris alene.</strong> Det billigste tilbud er sjældent det bedste, hvis pumpen er forkert dimensioneret eller sjusket indstillet. Se på den samlede løsning — ikke kun tallet nederst.</li>
-<li><strong>At overdimensionere.</strong> En for stor pumpe "takter" og slider på kompressoren. Bed om at se varmetabsberegningen bag effektvalget — læs mere om <a href="/artikler/dimensionering-af-varmepumpe/">dimensionering</a>.</li>
-<li><strong>At glemme fremløbstemperaturen.</strong> Særligt i <a href="/artikler/varmepumpe-i-gamle-huse/">ældre huse</a> kan for små radiatorer tvinge fremløbet i vejret og æde besparelsen. Opgradér de mindste radiatorer, hvor det er nødvendigt.</li>
-<li><strong>At søge tilskud for sent.</strong> Du skal have tilsagn fra varmepumpepuljen, <em>før</em> arbejdet begynder. Søger du bagud, mister du tilskuddet.</li>
-<li><strong>At nøjes med ét tilbud.</strong> Priser og løsninger varierer meget. Hent altid mindst tre — brug vores <a href="/artikler/faa-3-tilbud-tjekliste/">tjekliste til 3 tilbud</a>.</li>
-</ol>
-
-<h2 id="konklusion">Konklusion</h2>
-<p>En varmepumpe er i 2026 både en økonomisk og klimamæssig gevinst for de fleste danske boligejere. Skal du udskifte olie eller gas, er luft-til-vand det oplagte valg; har du elvarme eller søger et supplement, er luft-til-luft billigst; og har du plads og et lavt varmebehov, giver jordvarme den laveste driftsudgift. Uanset hvad afhænger den rigtige løsning af netop dit hus — dets varmesystem, isolering og dine radiatorer. Sæt dig ind i typer, priser og tilskud, og få så en fagmand ud og sammenlign flere tilbud, før du beslutter dig. Så ender du med den løsning, der både passer til huset og til din økonomi — og med en varmeregning, der er markant lavere end i dag.</p>
+<h2 id="vedligehold">Vedligehold og eftersyn</h2>
+<p>En varmepumpe kræver ikke meget, men filtre skal holdes rene, udedelen skal være fri for blade og sne, og et årligt serviceeftersyn er en god idé. Nogle anlæg har lovpligtigt eftersyn. Se reglerne under <a href="/artikler/varmepumpe-drift-vedligehold/">drift og vedligehold af varmepumpe</a>.</p>
 `,
 };
 
@@ -243,474 +174,466 @@ const supports: Article[] = [
     slug: "luft-til-luft-vs-luft-til-vand",
     title: "Luft-til-luft vs. luft-til-vand varmepumpe: Hvad skal du vælge?",
     description:
-      "Luft-til-luft eller luft-til-vand varmepumpe? Se forskellen på pris, opvarmning, varmt vand og hvilken type der passer til dit hus.",
+      "Se forskellen på luft-til-luft og luft-til-vand varmepumpe: pris, besparelse, varmt vand, tilskud og hvilket hus de passer til.",
     category: "Typer",
-    hero: {
-      file: "Heat_pump_on_a_wall.jpg",
-      alt: "Udedel på en luft-baseret varmepumpe monteret på husmur",
-    },
-    updated: "2026-07-11",
-    readMinutes: 6,
+    hero: { file: "Heat_pump_on_a_wall.jpg" },
+    updated: UPDATED,
+    readMinutes: 4,
     excerpt:
-      "De to luft-baserede typer forveksles ofte. Her er den klare forskel — og hvem der bør vælge hvad.",
+      "De to typer forveksles ofte. Her er forskellen, og hvem der bør vælge hvad.",
     related: ["varmepumpe-guide", "varmepumpe-pris-montering-2026", "dimensionering-af-varmepumpe"],
     faq: [
       {
         q: "Kan en luft-til-luft varmepumpe lave varmt vand?",
-        a: "Nej. En luft-til-luft varmepumpe afgiver kun varm luft til rummet og kan ikke producere varmt brugsvand. Det kan en luft-til-vand varmepumpe derimod.",
+        a: "Nej. Den afgiver kun varm luft til rummet. En luft-til-vand varmepumpe kan lave varmt brugsvand.",
       },
       {
         q: "Er luft-til-luft nok til at opvarme hele huset?",
-        a: "Sjældent alene. Den varmer bedst de rum, hvor indedelene sidder. I åbne planløsninger kan den dække meget, men lukkede værelser og badeværelser kræver ofte supplerende varme.",
+        a: "Sjældent alene. Den varmer især det rum, hvor den sidder. Varmen breder sig mest til andre rum, hvis der er direkte forbindelse eller åbne døre.",
       },
     ],
     body: `
-<p class="lead">De to typer lyder næsten ens, men gør noget helt forskelligt. Kort fortalt: luft-til-luft varmer <em>luften</em> i et rum, mens luft-til-vand varmer <em>vandet</em> i husets radiatorer og haner. Her er forskellen — og hvem der bør vælge hvad.</p>
+<p class="lead">Navnene ligner hinanden, men forskellen er stor: luft-til-luft varmer <em>luften</em> i et rum, mens luft-til-vand varmer <em>vandet</em> til radiatorer, gulvvarme og haner.</p>
 
 <h2>Sådan virker de</h2>
-<p>Begge typer henter varme fra udeluften. Forskellen ligger i, hvordan varmen afgives:</p>
+<p>Begge typer henter varme fra udeluften og har en udedel. Forskellen er, hvordan varmen afleveres:</p>
 <ul>
-<li><strong>Luft-til-luft</strong> blæser varm luft direkte ind i rummet via en indedel på væggen. Ingen tilslutning til vandbårne radiatorer eller varmtvandsbeholder.</li>
-<li><strong>Luft-til-vand</strong> sender varmen ind i husets centralvarmesystem — radiatorer og gulvvarme — og laver også varmt brugsvand.</li>
+<li><strong>Luft-til-luft</strong> blæser varm luft ind gennem en indedel, typisk på væggen. Den skal ikke kobles til radiatorer og kan derfor erstatte elpaneler.</li>
+<li><strong>Luft-til-vand</strong> kobles på husets vandbårne anlæg og laver også varmt brugsvand.</li>
 </ul>
-${fig("Outdoor_air_conditioner_unit_installed_in_residential_garden_space.jpg", "Varmepumpe-udedele installeret udendørs", "Begge typer har en udedel, der optager varme fra luften — også ved frost.")}
+${fig("Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg", "Udedel til en luft-til-vand varmepumpe.")}
 
-${heatnowBox([['cooper-hunter-arctic-9k-pakkepris','Cooper & Hunter Arctic 9k pakkepris','pakkepris til mindre rum og sommerhuse'],['cooper-hunter-arctic-12k-pakkepris','Cooper & Hunter Arctic 12k pakkepris','indbygget wifi-styring, til større stuer'],['daikin-perfera-25','Daikin Perfera 25','støjsvag model fra et af de mest solgte mærker'],['panasonic-nz25yke-1','Panasonic NZ25-YKE','effektiv model med lavt energiforbrug']])}
+<h2>Pris og besparelse</h2>
+<p>En luft-til-luft varmepumpe inkl. installation koster ifølge ${ext(SE + "tid-til-skifte-varmekilde/bliv-klogere-paa-luft-til-luft-varmepumpen", "SparEnergi")} 15.000–30.000 kr. og giver 4–6 gange mere varme for pengene end traditionel elvarme. En luft-til-vand varmepumpe koster typisk 100.000–130.000 kr. SparEnergi angiver en besparelse på op til 40 % for luft-til-luft og op til 70 % for luft-til-vand i forhold til el eller gas.</p>
 
-<h2>Pris og installation</h2>
-<p>Luft-til-luft er langt billigst: typisk 12.000–25.000 kr. inkl. montering og installeres på en enkelt dag. Luft-til-vand koster 90.000–150.000 kr. inkl. montering, fordi den kobles på hele varmesystemet. Til gengæld er luft-til-vand berettiget til <a href="/artikler/varmepumpe-tilskud-fradrag-2026/">varmepumpepuljens tilskud på 27.000 kr.</a>, hvilket luft-til-luft ikke er.</p>
+${heatnowBox([['cooper-hunter-arctic-9k-pakkepris','Cooper & Hunter Arctic 9k','8.985 kr. inkl. standardmontering (Jylland, Fyn og Sjælland)'],['cooper-hunter-arctic-12k-pakkepris','Cooper & Hunter Arctic 12k','9.285 kr. inkl. standardmontering (Jylland, Fyn og Sjælland)'],['daikin-perfera-25','Daikin Perfera 25','10.595 kr. uden montering, SCOP 5,2'],['panasonic-nz25yke-1','Panasonic NZ25YKE-1','7.995 kr. uden montering, SCOP 5,0']])}
+
+<h2>Tilskud og fradrag</h2>
+<p>Varmepumpepuljen har kun givet tilskud til luft-til-vand og jordvarme, ikke til luft-til-luft. Håndværkerfradraget kan derimod også bruges på arbejdslønnen til en luft-til-luft varmepumpe. Se reglerne for <a href="/artikler/varmepumpe-tilskud-fradrag-2026/">tilskud og fradrag</a>.</p>
 
 <h2>Hvem bør vælge hvad?</h2>
-<p><strong>Vælg luft-til-luft, hvis</strong> du har elvarme eller brændeovn og vil sænke varmeregningen billigt, eller skal varme et <a href="/artikler/varmepumpe-til-sommerhus/">sommerhus</a> op. <strong>Vælg luft-til-vand, hvis</strong> du udskifter et olie- eller gasfyr og har vandbårne radiatorer — så dækker den hele husets varme og varmt vand.</p>
-<p>Er du i tvivl om, hvad dit hus egner sig til, giver ${PILLAR_LINK} det fulde overblik over alle tre typer.</p>
+<p><strong>Vælg luft-til-luft,</strong> hvis du ikke har radiatorer eller gulvvarme med vand, vil supplere opvarmningen eller skal holde et <a href="/artikler/varmepumpe-til-sommerhus/">sommerhus</a> lunt. <strong>Vælg luft-til-vand,</strong> hvis du har et vandbårent anlæg og vil af med olie, gas, elvarme eller træpillefyr, så både varme og varmt vand kommer fra samme anlæg.</p>
+<p>Jordvarme er det tredje alternativ. Alle tre typer er beskrevet i ${PILLAR_LINK}.</p>
 `,
   },
   {
     slug: "varmepumpe-til-sommerhus",
     title: "Varmepumpe til sommerhus: Guide til den rette løsning",
     description:
-      "Varmepumpe til sommerhus: Sådan vælger du mellem luft-til-luft og luft-til-vand, hvad det koster, og hvordan du undgår fugt og frostskader.",
+      "Varmepumpe til sommerhuset: pris, hvor meget den dækker, frostsikring, kystnære huse og støjgrænsen mod naboen.",
     category: "Anvendelse",
-    hero: {
-      file: "Carrier_Outdoor_Split_Air_Conditioner_Heat_Pump_System_(55005181522).jpg",
-      alt: "Varmepumpe monteret ved et træhus i naturskønne omgivelser",
-    },
-    updated: "2026-07-11",
-    readMinutes: 5,
+    hero: { file: "Carrier_Outdoor_Split_Air_Conditioner_Heat_Pump_System_(55005181522).jpg" },
+    updated: UPDATED,
+    readMinutes: 4,
     excerpt:
-      "En varmepumpe holder sommerhuset frostfrit og lunt — og skærer i elregningen. Her er den rette løsning.",
+      "Sådan vælger du en varmepumpe, der kan holde sommerhuset frostfrit og lunt.",
     related: ["varmepumpe-guide", "luft-til-luft-vs-luft-til-vand", "stoej-fra-varmepumpe"],
     faq: [
       {
         q: "Hvilken varmepumpe er bedst til et sommerhus?",
-        a: "For de fleste sommerhuse er en luft-til-luft varmepumpe det bedste valg. Den er billig, nem at installere og perfekt til at holde huset frostfrit og hurtigt varmt ved ankomst.",
+        a: "SparEnergi peger på luft-til-luft som den oplagte løsning til sommerhuset. Vælg energimærke A+++ og en model, der duer i dansk vintervejr.",
       },
       {
         q: "Kan en varmepumpe stå tændt i sommerhuset, når det er tomt?",
-        a: "Ja. Mange kører varmepumpen på en lav frostvagt-temperatur (fx 8–10 °C), når huset er tomt. Det holder huset tørt og frostfrit og sparer strøm, fremfor at varme op fra koldt hver gang.",
+        a: "Ja. Skal den holde huset frostfrit, skal den kunne indstilles til en fast temperatur på 8–12 °C.",
       },
     ],
     body: `
-<p class="lead">Et sommerhus har andre behov end en helårsbolig: det står ofte tomt, skal kunne holdes frostfrit om vinteren og varmes hurtigt op ved ankomst. En varmepumpe løser alle tre dele — hvis du vælger den rigtige type.</p>
+<p class="lead">Et sommerhus står ofte tomt, skal holdes fri for frost og gerne være lunt, når I kommer. Det kan en varmepumpe klare, hvis du vælger den rigtige model.</p>
 
-<h2>Luft-til-luft er som regel det rette valg</h2>
-<p>De fleste sommerhuse opvarmes med elvarme, og her giver en <a href="/artikler/luft-til-luft-vs-luft-til-vand/">luft-til-luft varmepumpe</a> mest værdi for pengene. Den koster typisk 12.000–20.000 kr. inkl. montering, sænker elforbruget til opvarmning med op mod 60 % og varmer huset hurtigt op, når I ankommer. Har sommerhuset vandbårne radiatorer og bruges meget om vinteren, kan en luft-til-vand løsning komme på tale — men det er sjældent rentabelt til lejlighedsvis brug.</p>
+<h2>Luft-til-luft er det oplagte valg</h2>
+<p>En varmepumpe i sommerhuset kan typisk dække ${ext(SE + "tid-til-skifte-varmekilde/faa-en-luft-til-luft-varmepumpe-i-sommerhuset", "op til 75 % af varmeforbruget")}, og en <a href="/artikler/luft-til-luft-vs-luft-til-vand/">luft-til-luft varmepumpe</a> giver 4–6 gange mere varme for pengene end elvarme. Prisen inkl. installation er 15.000–30.000 kr. Den kræver ingen radiatorer, men den varmer ikke brugsvandet, og varmen kommer i det rum, hvor den er sat op.</p>
 
-<h2>Frostvagt og fugtsikring</h2>
-<p>En stor fordel er "frostvagt": Du lader pumpen holde en lav grundtemperatur, mens huset står tomt. Det forhindrer frostsprængte rør og holder fugt og skimmel væk. Vælg en model, der kan styres via app, så du kan skrue op for varmen, allerede inden du kører hjemmefra.</p>
-${fig("Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg", "Udedel på en varmepumpe ved et sommerhus", "En udedel kræver lidt fri plads og afstand til skel — tænk på naboer og støj.")}
+<h2>Frostsikring og fjernstyring</h2>
+<p>Vil I holde huset frostfrit, så vælg en model, der kan indstilles til en fast temperatur på 8–12 °C. Med fjernstyring kan I tænde for varmen hjemmefra, så huset er lunt ved ankomst.</p>
+${fig("Ecodan_outdoor_unit_in_the_snow.jpg", "Udedelen arbejder også i snevejr og skal holdes fri.")}
 
-<h2>Husk støj og placering</h2>
-<p>I tætbebyggede sommerhusområder er <a href="/artikler/stoej-fra-varmepumpe/">støj fra varmepumpen</a> værd at tænke over. Placér udedelen væk fra skel og soveværelsesvinduer, og tjek de lokale afstandskrav. Vil du se hele billedet af typer og priser, så start med ${PILLAR_LINK}.</p>
+<h2>Det skal du bede håndværkeren om</h2>
+<ul>
+<li>Energimærke A+++.</li>
+<li>En model, der kan klare lange vinterperioder ved for eksempel -10 °C.</li>
+<li>Er huset tæt på kysten: en udedel i rustfrit stål eller med vejrbestandig coating, gerne placeret væk fra havet.</li>
+<li>En VE-godkendt installatør.</li>
+</ul>
+
+<h2>Støj mod naboen</h2>
+<p>Udedelen må højst støje med 35 dB i skellet. Indedelen kan afgive en svag susen, så den skal helst ikke sidde tæt på spisebord eller sofa. Læs mere om <a href="/artikler/stoej-fra-varmepumpe/">støj fra varmepumper</a>.</p>
 `,
   },
   {
     slug: "varmepumpe-pris-montering-2026",
-    title: "Varmepumpe pris inkl. montering 2026",
+    title: "Varmepumpe pris inkl. montering",
     description:
-      "Hvad koster en varmepumpe inkl. montering i 2026? Se priser for luft-til-luft, luft-til-vand og jordvarme — og hvad der påvirker den endelige pris.",
+      "Hvad koster en varmepumpe inkl. montering? Se prisniveauet for luft-til-luft, luft-til-vand og jordvarme og hvad tilbuddet skal indeholde.",
     category: "Pris",
-    hero: {
-      file: "Heat_pump_on_a_wall.jpg",
-      alt: "Installatør monterer en luft-til-vand varmepumpe ved et hus",
-    },
-    updated: "2026-07-11",
-    readMinutes: 6,
+    hero: { file: "Outdoor_air_conditioner_unit_installed_in_residential_garden_space.jpg" },
+    updated: UPDATED,
+    readMinutes: 4,
     excerpt:
-      "Fuldt prisoverblik for 2026 — hvad pumpen koster, hvad monteringen koster, og hvad der driver prisen op.",
+      "Prisniveauet for de tre typer, konkrete modeller og hvad der skal med i tilbuddet.",
     related: ["varmepumpe-guide", "varmepumpe-tilskud-fradrag-2026", "faa-3-tilbud-tjekliste"],
     faq: [
       {
-        q: "Hvad koster en luft-til-vand varmepumpe inkl. montering i 2026?",
-        a: "Typisk 90.000–150.000 kr. inkl. montering for et almindeligt parcelhus. Selve pumpen udgør 40.000–70.000 kr., resten er installation, buffertank, rør og el-arbejde.",
+        q: "Hvad koster en luft-til-vand varmepumpe inkl. montering?",
+        a: "SparEnergi angiver typisk 100.000–130.000 kr. at etablere.",
       },
       {
-        q: "Er montering med i prisen?",
-        a: "Ikke altid i annoncerede priser. Bed altid om en samlet pris inkl. montering, buffertank, nedtagning af gammelt fyr og el-tilslutning, så du kan sammenligne tilbud korrekt.",
+        q: "Er montering med i annoncerede priser?",
+        a: "Ikke altid. Hos Heatnow er priserne på luft-til-vand anlæg for selve anlægget, og montering kommer oveni. Bed om en samlet pris.",
       },
     ],
     body: `
-<p class="lead">Prisen på en varmepumpe består af to dele: selve pumpen og monteringen. Monteringen kan sagtens udgøre halvdelen af regningen på en luft-til-vand løsning, så det er afgørende at sammenligne <em>samlede</em> priser, når du henter tilbud.</p>
+<p class="lead">Prisen består af selve anlægget og arbejdet med at sætte det op. Sammenlign derfor altid samlede priser.</p>
 
-<h2>Priser i 2026 inkl. montering</h2>
+<h2>Typiske priser at etablere</h2>
 <ul>
-<li><strong>Luft-til-luft:</strong> 12.000–25.000 kr. Én indedel i den lave ende; multisplit med flere indedele i den høje.</li>
-<li><strong>Luft-til-vand:</strong> 90.000–150.000 kr. for et parcelhus på 130–160 m².</li>
-<li><strong>Jordvarme:</strong> 120.000–180.000 kr. — nedgravning af jordslanger er den store meromkostning.</li>
+<li><strong>Luft-til-luft:</strong> 15.000–30.000 kr. inkl. installation ifølge SparEnergis side om typen (deres oversigtsguide siger 30.000–40.000 kr.).</li>
+<li><strong>Luft-til-vand:</strong> typisk 100.000–130.000 kr.</li>
+<li><strong>Jordvarme:</strong> typisk 130.000–200.000 kr. Vertikal jordvarme typisk 250.000–350.000 kr.</li>
 </ul>
+<p>Kilde: ${ext(SE + "tid-til-skifte-varmekilde/hvilken-type-varmepumpe-skal-du-vaelge", "SparEnergi")}. Alene anlægget til luft-til-vand starter ved 35.995 kr. uden montering i ${pa(114836, "https://heatnow.dk/shop/luft-til-vand/", "Heatnows udvalg af luft-til-vand varmepumper")} (annoncelink, set 27. december 2026).</p>
 
-${heatnowBox([['cooper-hunter-arctic-12k-pakkepris','Cooper & Hunter Arctic 12k pakkepris','lav startpris, udstyr samlet i én pakke'],['mitsubishi-ln25-varmepumpe','Mitsubishi LN25','premiummodel med høj SCOP'],['daikin-nepura-perfera-30','Daikin Nepura Perfera 30','til større rum og åbne boligplaner']])}
+${heatnowBox([['cooper-hunter-supreme-12','Cooper & Hunter Supreme 12','6.995 kr. uden montering, SCOP 5,1'],['mitsubishi-ln25-varmepumpe','Mitsubishi MSZ-LN25 Hero','11.195 kr. uden montering, SCOP 5,2'],['daikin-nepura-perfera-30','Daikin Nepura Perfera 30','12.795 kr. uden montering, lydniveau ned til ca. 19 dB']])}
 
-<h2>Hvad indgår i monteringsprisen?</h2>
-<p>På en luft-til-vand installation dækker monteringen typisk: opstilling af ude- og indedel, buffertank/varmtvandsbeholder, rørføring til det eksisterende varmesystem, el-arbejde, nedtagning af gammelt olie-/gasfyr, indregulering og idriftsættelse. Alle disse poster bør stå specificeret i tilbuddet.</p>
-${fig("Outdoor_air_conditioner_unit_installed_in_residential_garden_space.jpg", "Teknisk installation af varmepumpe", "Rørføring, buffertank og el-arbejde er en stor del af monteringsprisen.")}
+<h2>Det skal tilbuddet vise</h2>
+<p>Bed om, at hver post står for sig: anlægget, varmtvandsbeholder, rørføring til varmeanlægget, el-arbejde, fjernelse af det gamle fyr eller tanken, indregulering og service. Nye varmepumper skal have egen elmåler, og en elpatron skal have timetæller.</p>
+${fig("Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg", "En luft-til-vand udedel på sit fundament.")}
 
 <h2>Hvad påvirker prisen?</h2>
 <ul>
-<li><strong>Husets varmebehov</strong> og dermed pumpens effekt (kW) — se <a href="/artikler/dimensionering-af-varmepumpe/">dimensionering</a>.</li>
-<li><strong>Fremløbstemperatur:</strong> gamle huse med små radiatorer kræver højere fremløb og dermed større pumpe. Læs om <a href="/artikler/varmepumpe-i-gamle-huse/">varmepumpe i gamle huse</a>.</li>
-<li><strong>Mærke og model</strong> — se <a href="/artikler/bedste-varmepumpe-maerker/">bedste mærker</a>.</li>
-<li><strong>Tilslutningsforhold</strong> og hvor let det gamle fyr kan nedtages.</li>
+<li>Husets varmebehov og dermed anlæggets størrelse. Se <a href="/artikler/dimensionering-af-varmepumpe/">dimensionering</a>.</li>
+<li>Om radiatorerne er store nok til en lav vandtemperatur, se <a href="/artikler/varmepumpe-i-gamle-huse/">varmepumpe i gamle huse</a>.</li>
+<li>Mærke og model, se <a href="/artikler/bedste-varmepumpe-maerker/">sådan vælger du mærke</a>.</li>
+<li>Om jordslangerne lægges vandret eller bores lodret.</li>
 </ul>
 
-<h2>Husk tilskud og fradrag</h2>
-<p>Den reelle pris bliver ofte 27.000–45.000 kr. lavere, når du medregner <a href="/artikler/varmepumpe-tilskud-fradrag-2026/">varmepumpepuljen og håndværkerfradraget</a>. Se det fulde regnestykke i ${PILLAR_LINK}.</p>
+<h2>Tilskud eller fradrag</h2>
+<p>Tilskuddet fra Varmepumpepuljen var 27.000 kr. i 2026. Håndværkerfradraget sparer dig ca. 26 % af den fradragsberettigede arbejdsløn, højst 9.200 kr. pr. person i 2027. Du kan ikke få begge dele til samme projekt. Se <a href="/artikler/varmepumpe-tilskud-fradrag-2026/">reglerne for tilskud og fradrag</a>.</p>
 `,
   },
   {
     slug: "varmepumpe-tilskud-fradrag-2026",
-    title: "Varmepumpe tilskud og fradrag 2026: Få op til 27.000 kr.",
+    title: "Varmepumpe: Tilskud og fradrag i 2026 og 2027",
     description:
-      "Varmepumpepuljen giver 27.000 kr. i tilskud i 2026, og håndværkerfradraget op til 9.000 kr. pr. voksen. Se betingelser, beløb og hvordan du søger.",
+      "Varmepumpepuljen er lukket og forventes åben igen i 1. kvartal 2027. Se krav, hvad du ikke må før tilsagn, og håndværkerfradraget i 2027.",
     category: "Tilskud",
-    hero: {
-      file: "Ecodan_outdoor_unit_in_the_snow.jpg",
-      alt: "Udedel på en luft-til-vand varmepumpe ved et hus i vintervejr",
-    },
-    updated: "2026-07-11",
-    readMinutes: 6,
+    hero: { file: "Ecodan_outdoor_unit_in_the_snow.jpg" },
+    updated: UPDATED,
+    readMinutes: 4,
     excerpt:
-      "Varmepumpepuljen, håndværkerfradraget og reglerne for at kombinere dem — alt om tilskud i 2026.",
+      "Status på Varmepumpepuljen, kravene og håndværkerfradraget.",
     related: ["varmepumpe-guide", "varmepumpe-pris-montering-2026", "faa-3-tilbud-tjekliste"],
     faq: [
       {
-        q: "Hvor meget er varmepumpetilskuddet i 2026?",
-        a: "Varmepumpepuljen giver i 2026 et fast tilskud på 27.000 kr. til at udskifte olie- eller gasfyr med en luft-til-vand varmepumpe eller jordvarme — samme beløb uanset type.",
+        q: "Er Varmepumpepuljen åben lige nu?",
+        a: "Nej. Alle midler er givet ud, og puljen forventes at åbne igen i 1. kvartal 2027.",
+      },
+      {
+        q: "Hvor meget var varmepumpetilskuddet i 2026?",
+        a: "27.000 kr. til både luft-til-vand og væske-til-vand varmepumper i boliger under 400 m².",
       },
       {
         q: "Kan jeg få både tilskud og håndværkerfradrag?",
-        a: "Ja, men ikke på det samme arbejde. Du kan ikke få håndværkerfradrag for den del af installationen, som varmepumpepuljen allerede dækker. Fradraget kan bruges på øvrigt arbejde.",
-      },
-      {
-        q: "Er varmepumpepuljen åben lige nu?",
-        a: "Puljen behandles efter først-til-mølle og kan være opbrugt i perioder. I 2026 genåbnede den 2. juli efter en ekstra bevilling. Tjek altid Energistyrelsens aktuelle status, før du regner med tilskuddet.",
+        a: "Ikke til samme projekt. Søger du tilskud til en varmepumpe gennem Energistyrelsen, må du ikke få støtte til samme projekt fra andre offentlige ordninger, heller ikke håndværkerfradraget.",
       },
     ],
     body: `
-<p class="lead">Tilskud kan skære titusindvis af kroner af prisen på en varmepumpe. I 2026 er der to ordninger, du skal kende: varmepumpepuljen og håndværkerfradraget. Her er beløb, betingelser og reglerne for at kombinere dem.</p>
+<p class="lead">Der er to ordninger at kende: Varmepumpepuljen og håndværkerfradraget. Du skal vælge en af dem til det enkelte projekt.</p>
 
-<h2>Varmepumpepuljen 2026 — 27.000 kr.</h2>
-<p>Energistyrelsens varmepumpepulje giver i 2026 et <strong>fast tilskud på 27.000 kr.</strong> til boligejere, der skifter olie- eller gasfyr ud med en <a href="/artikler/luft-til-luft-vs-luft-til-vand/">luft-til-vand varmepumpe</a> eller jordvarme. Det er en klar forhøjelse fra 17.000 kr. i 2025, og beløbet er nu det samme uanset pumpetype. Reglerne er samtidig blevet enklere.</p>
-<p>Vigtige betingelser:</p>
+<h2>Status på Varmepumpepuljen</h2>
+<p>Puljen er ${ext(PULJE, "lukket for ansøgninger")}, fordi der er givet tilsagn for alle midler. Den ${ext(PULJE + "/faq-varmepumpepulje", "forventes at åbne igen i 1. kvartal 2027")}. Regeringen har med Alternativet og Enhedslisten ${ext(AFTALE, "aftalt 267,5 millioner kr. til puljen i 2027")}. Ansøgninger afgøres efter først til mølle.</p>
+<p>I 2026 var tilskuddet ${ext("https://ens.dk/presse/varmepumpepuljen-aabner-igen-200-mio-kr-skal-hjaelpe-flere-vaek-fra-olie-og-gas", "27.000 kr.")}. Puljen lukkede 11. maj 2026 og åbnede igen 2. juli med 200 millioner kr. ekstra. Vi ved endnu ikke, hvor stort tilskuddet bliver i 2027.</p>
+
+<h2>Kravene i puljen</h2>
 <ul>
-<li>Du skal <strong>søge og få tilsagn, før arbejdet går i gang</strong> — søg aldrig bagud.</li>
-<li>Det gamle fyr skal være olie eller gas (ikke allerede fjernvarme).</li>
-<li>Installationen skal udføres af en momsregistreret virksomhed.</li>
-<li>Ansøgninger behandles <strong>først-til-mølle</strong>. Puljen åbnede 5. februar 2026, blev opbrugt i maj og genåbnede 2. juli 2026 efter en ekstra bevilling på 200 mio. kr.</li>
+<li>Huset er en helårsbolig, og du ejer det selv.</li>
+<li>Det opvarmes med oliefyr, gasfyr, elvarme eller biokedel, for eksempel træpillefyr.</li>
+<li>Der er hverken fjernvarme eller planlagt fjernvarme.</li>
+<li>Du er ikke allerede i gang med skiftet og har for eksempel ikke accepteret et bindende tilbud.</li>
+<li>Du skifter til luft-til-vand eller jordvarme.</li>
 </ul>
+<p>Du må gerne tale med installatører og indhente tilbud, før du søger. Du må bare ikke indgå en bindende aftale, bestille materialer, betale eller sætte arbejdet i gang, før du har fået tilsagn. Tilskuddet udbetales, når varmepumpen er installeret og betalt.</p>
+${fig("Carrier_Outdoor_Split_Air_Conditioner_Heat_Pump_System_(55005181522).jpg", "Udedel placeret i haven.")}
 
-<h2>Håndværkerfradraget 2026 — op til 9.000 kr. pr. voksen</h2>
-<p>Håndværkerfradraget er tilbage og gælder til og med 2027. I 2026 kan hver voksen i husstanden trække op til <strong>9.000 kr.</strong> fra i skat for <em>arbejdslønnen</em> (ikke materialer) ved installation af en varmepumpe. Et par kan altså tilsammen få op til 18.000 kr. i fradrag.</p>
+<h2>Håndværkerfradraget</h2>
+<p>${ext(SKAT, "Håndværkerfradraget")} er op til 9.000 kr. pr. person i 2026 og 9.200 kr. i 2027. Du kan kun få fradrag for arbejdsløn, ikke for materialer, og du skal betale elektronisk, ikke kontant. Det gælder både helårsbolig og fritidsbolig og dækker installation, reparation og service af varmepumper, også luft-til-luft. Værdien er ca. 26 %: betaler du 3.000 kr. i arbejdsløn, sparer du omkring 780 kr. i skat.</p>
 
-<h2>Kan man kombinere dem?</h2>
-<p>Ja — men <strong>ikke på det samme arbejde</strong>. Du kan ikke få håndværkerfradrag for den del af installationen, som varmepumpepuljen allerede dækker. I praksis bruger mange puljetilskuddet på hovedinstallationen og håndværkerfradraget på eventuelt øvrigt arbejde. Din installatør kan hjælpe med at fordele posterne korrekt.</p>
-${fig("Carrier_Outdoor_Split_Air_Conditioner_Heat_Pump_System_(55005181522).jpg", "Udedel på en varmepumpe monteret ved et hus", "Tilskud og fradrag gør skiftet til varmepumpe markant billigere.")}
+<h2>Afkobling af gas</h2>
+<p>Den samme aftale forlænger Afkoblingsordningen, der dækker udgiften til at koble gasfyret fra, i 2027 med 210 millioner kr.</p>
 
-<h2>Sådan kommer du videre</h2>
-<p>Start med at få et konkret tilbud, så du kender prisen — og dermed hvor meget tilskud og fradrag betyder for netop din installation. Se det fulde overblik i ${PILLAR_LINK}, eller brug vores <a href="/artikler/faa-3-tilbud-tjekliste/">tjekliste til 3 tilbud</a>.</p>
+<h2>Næste skridt</h2>
+<p>Få tilbud nu, men skriv ikke under. Så er du klar, når puljen åbner. Brug <a href="/artikler/faa-3-tilbud-tjekliste/">tjeklisten til tilbud</a>.</p>
 `,
   },
   {
     slug: "bedste-varmepumpe-maerker",
-    title: "Bedste varmepumpe-mærker 2026: Sådan vælger du",
+    title: "Bedste varmepumpe-mærker: Sådan vælger du",
     description:
-      "Hvilket mærke varmepumpe er bedst? Se hvad du skal se efter — effektivitet (SCOP), støj, garanti og service — og hvordan du sammenligner mærker.",
+      "Hvilket mærke varmepumpe skal du vælge? Se hvad du skal sammenligne: energimærke, SCOP, støj, vinterdrift og installatør.",
     category: "Mærker",
-    hero: {
-      file: "Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg",
-      alt: "Varmepumpe fra et kendt mærke monteret ved en husfacade",
-    },
-    updated: "2026-07-11",
-    readMinutes: 6,
+    hero: { file: "Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg" },
+    updated: UPDATED,
+    readMinutes: 4,
     excerpt:
-      "Der er intet enkelt 'bedste mærke' — men der er klare kriterier. Sådan vurderer du kvaliteten.",
+      "Vælg model efter målbare krav frem for logo.",
     related: ["varmepumpe-guide", "stoej-fra-varmepumpe", "varmepumpe-drift-vedligehold"],
     faq: [
       {
         q: "Hvilket mærke varmepumpe er bedst?",
-        a: "Der er ikke ét bedste mærke til alle huse. De mest anerkendte producenter har alle effektive og driftssikre modeller. Vælg ud fra SCOP, støjniveau, garanti og lokal service — og lad effektbehovet styre modelvalget.",
+        a: "Vi udnævner ikke et vindermærke. Sammenlign energimærke, SCOP og lydniveau for den konkrete model, og vælg en model, installatøren kan servicere.",
       },
       {
-        q: "Betyder mærket mere end installationen?",
-        a: "Nej. En korrekt dimensioneret og indreguleret installation betyder ofte mere for effektivitet og driftssikkerhed end selve mærket. En god installatør er mindst lige så vigtig som et godt mærke.",
+        q: "Hvor kan jeg se testede varmepumper?",
+        a: "På Energistyrelsens varmepumpeliste. Modellerne dér overholder lovkravene og er testet af et uafhængigt testlaboratorium.",
       },
     ],
     body: `
-<p class="lead">Mange spørger, hvilket mærke der er "bedst". Sandheden er, at de førende producenter alle laver effektive, driftssikre varmepumper — og at den rigtige model afhænger mere af dit hus end af logoet. Her er de kriterier, der faktisk betyder noget.</p>
+<p class="lead">Samme mærke laver både små og store, billige og dyre modeller. Sammenlign derfor modellen, ikke logoet.</p>
 
-${heatnowBox([['daikin-perfera-25','Daikin Perfera 25','kendt for lavt støjniveau'],['panasonic-hz25zke-varmepumpe','Panasonic HZ25-ZKE','Etherea-serie med høj effektivitet'],['mitsubishi-ln25-varmepumpe','Mitsubishi LN25','driftssikker og meget udbredt'],['cooper-hunter-supreme-12','Cooper & Hunter Supreme 12','prisvenlig model med godt udstyr']])}
-
-<h2>De vigtigste kvalitetskriterier</h2>
+<h2>Det skal du sammenligne</h2>
 <ul>
-<li><strong>Effektivitet (SCOP):</strong> Jo højere SCOP, desto lavere driftsudgift. Sammenlign SCOP ved samme fremløbstemperatur — ellers sammenligner du æbler og pærer.</li>
-<li><strong>Støjniveau:</strong> Udedelens lydeffekt (dB) er vigtig i tæt bebyggelse. Se vores guide til <a href="/artikler/stoej-fra-varmepumpe/">støj fra varmepumpe</a>.</li>
-<li><strong>Effektområde:</strong> Pumpen skal passe til husets <a href="/artikler/dimensionering-af-varmepumpe/">varmebehov</a> — hverken for lille eller for stor.</li>
-<li><strong>Garanti og reservedele:</strong> Tjek garantiperiode på kompressor og tilgængelighed af reservedele.</li>
-<li><strong>Lokal service:</strong> En forhandler med serviceteknikere i nærheden er guld værd, hvis noget svigter.</li>
+<li><strong>Energimærke:</strong> SparEnergi anbefaler A++ eller bedre til luft-til-vand og jordvarme og A+++ for den største besparelse med luft-til-luft.</li>
+<li><strong>SCOP:</strong> hvor mange kWh varme du får pr. kWh el over et år. EU's mindstekrav til luft-til-vand er 2,83 med radiatorer og 3,2 med gulvvarme.</li>
+<li><strong>Frekvensreguleret kompressor:</strong> giver højere effektivitet og længere levetid.</li>
+<li><strong>Vinterdrift:</strong> modellen skal kunne klare lange perioder ved for eksempel -10 °C.</li>
+<li><strong>Støj:</strong> udedelen må højst give 35 dB i skel. Se <a href="/artikler/stoej-fra-varmepumpe/">støj fra varmepumpe</a>.</li>
 </ul>
-${fig("Heat_pump_on_a_wall.jpg", "Typeskilt og udedel på en moderne varmepumpe", "Sammenlign SCOP og støjniveau på databladet — ikke kun prisen.")}
+<p>Slå modellen op på ${ext("https://sparenergi.dk/varmepumpelisten", "Energistyrelsens varmepumpeliste")}, før du siger ja.</p>
 
-<h2>Kølemiddel og fremtidssikring</h2>
-<p>Nyere varmepumper bruger i stigende grad naturlige kølemidler som R290 (propan), der har lav klimapåvirkning og gode ydelser ved høj fremløbstemperatur. Det er især relevant i <a href="/artikler/varmepumpe-i-gamle-huse/">ældre huse</a> med radiatorer, der kræver varmt fremløb.</p>
+${heatnowBox([['daikin-perfera-25','Daikin Perfera 25','SCOP 5,2, 10.595 kr. uden montering'],['panasonic-hz25zke-varmepumpe','Panasonic HZ25ZKE','lydniveau ned til 18 dB, 10.595 kr. uden montering'],['mitsubishi-ln25-varmepumpe','Mitsubishi MSZ-LN25 Hero','SCOP 5,2, 11.195 kr. uden montering'],['cooper-hunter-supreme-12','Cooper & Hunter Supreme 12','SCOP 5,1, 6.995 kr. uden montering']])}
 
-<h2>Installatøren er halvdelen af kvaliteten</h2>
-<p>Selv det bedste mærke yder dårligt, hvis det er forkert dimensioneret eller sjusket indreguleret. Prioritér derfor en erfaren installatør lige så højt som mærket. Få det fulde overblik i ${PILLAR_LINK}, og hent flere tilbud med vores <a href="/artikler/faa-3-tilbud-tjekliste/">tjekliste</a>.</p>
+${fig("Heat_pump_on_a_wall.jpg", "Indedelen hænger fremme i rummet, så udseende og lyd betyder noget.")}
+
+<h2>Installatøren tæller også</h2>
+<p>Brug en VE-godkendt installatør. Spørg, om firmaet selv kan servicere modellen, og få gennemgået styringen, når anlægget er sat op. Alle tre typer er forklaret i ${PILLAR_LINK}.</p>
 `,
   },
   {
     slug: "stoej-fra-varmepumpe",
-    title: "Støj fra varmepumpe: Regler, dB og sådan undgår du gener",
+    title: "Støj fra varmepumpe: Grænsen ved skel og god placering",
     description:
-      "Hvor meget støjer en varmepumpe? Se de danske støjgrænser ved skel, hvad dB-tallene betyder, og hvordan placering og indstilling mindsker støjen.",
+      "Udedelen må højst støje med 35 dB i skel. Se hvordan du placerer varmepumpen, og hvad du selv må gøre for at dæmpe støjen.",
     category: "Drift",
-    hero: {
-      file: "Carrier_Outdoor_Split_Air_Conditioner_Heat_Pump_System_(55005181522).jpg",
-      alt: "Udedel på en varmepumpe placeret ved en havemur",
-    },
-    updated: "2026-07-11",
-    readMinutes: 5,
+    hero: { file: "Carrier_Outdoor_Split_Air_Conditioner_Heat_Pump_System_(55005181522).jpg" },
+    updated: UPDATED,
+    readMinutes: 3,
     excerpt:
-      "En varmepumpe støjer — men sjældent meget. Her er reglerne ved skel og de tricks, der holder naboen glad.",
+      "Reglen ved skel og rådene om placering.",
     related: ["varmepumpe-guide", "varmepumpe-til-sommerhus", "bedste-varmepumpe-maerker"],
     faq: [
       {
         q: "Hvor meget må en varmepumpe støje ved naboskel?",
-        a: "I boligområder er den vejledende grænse typisk 35–40 dB(A) ved naboens opholdsareal/skel om aftenen og natten. Kommunen kan håndhæve grænseværdier, så tjek de lokale krav ved placering.",
+        a: "Udedelen må højst støje med 35 dB ind mod naboen.",
       },
       {
-        q: "Hvordan mindsker jeg støjen fra varmepumpen?",
-        a: "Placér udedelen væk fra skel og soveværelsesvinduer, undgå at rette den mod en reflekterende mur, brug vibrationsdæmpende fødder og vælg evt. en model med lav natdrift/silent mode.",
+        q: "Støjer jordvarme?",
+        a: "Jordvarme har ingen udedel, der udsender støj til omgivelserne.",
       },
     ],
     body: `
-<p class="lead">Alle luft-baserede varmepumper har en udedel med en ventilator og en kompressor, der laver lyd. Moderne modeller er blevet langt mere lydsvage, men placering og indstilling afgør, om støjen bliver et problem — især i forhold til naboen.</p>
+<p class="lead">Luft-til-luft og luft-til-vand varmepumper har en udedel, der kan høres. Placeringen afgør, om den generer dig selv eller naboen.</p>
 
-<h2>Hvad siger reglerne?</h2>
-<p>Varmepumpens støj er reguleret af Miljøstyrelsens vejledende grænseværdier for ekstern støj. I rene boligområder ligger grænsen typisk på <strong>35–40 dB(A)</strong> ved naboens opholdsareal om aftenen og natten. Kommunen er myndighed og kan kræve dokumentation eller afhjælpning, hvis en nabo klager. Tjek derfor de lokale krav, inden udedelen placeres.</p>
+<h2>Grænsen er 35 dB i skel</h2>
+<p>Udedelen må ${ext(SE + "tid-til-skifte-varmekilde/installation-og-placering-af-varmepumpe", "højst støje med 35 dB ind mod naboen")}. På samme side hos SparEnergi ligger en støjberegner til luft-til-vand, hvor du kan se, hvordan lyden breder sig. Tjek også, om der står krav om varmepumper i lokalplan eller servitutter.</p>
 
 <h2>Sådan holder du støjen nede</h2>
 <ul>
-<li><strong>Placering:</strong> Hold god afstand til skel og til dine egne og naboens soveværelsesvinduer.</li>
-<li><strong>Undgå refleksion:</strong> En udedel, der blæser mod en hård mur eller ind i et hjørne, forstærker lyden.</li>
-<li><strong>Vibrationsdæmpning:</strong> Monter udedelen på vibrationsdæmpende fødder eller vægbeslag med gummi.</li>
-<li><strong>Natdrift:</strong> Mange modeller har en "silent mode", der sænker ventilatorhastigheden om natten.</li>
-<li><strong>Afskærmning:</strong> En akustikskærm kan hjælpe — men må ikke blokere luftind- og udtag.</li>
+<li>Lad installatøren finde placeringen og regne på støjen, før anlægget sættes op.</li>
+<li>Tænk på både naboens og jeres egne soveværelser og terrasser.</li>
+<li>Byg eventuelt afskærmning rundt om udedelen. Det må du gerne selv, men luften skal stadig kunne komme til og fra.</li>
+<li>Indedelen på en luft-til-luft varmepumpe kan suse svagt, så sæt den ikke lige ved sofa eller spisebord.</li>
+<li>Kommer der mere støj end normalt, så få installatøren til at se på anlægget.</li>
 </ul>
-${fig("Outdoor_air_conditioner_unit_installed_in_residential_garden_space.jpg", "Placering af varmepumpe-udedel", "Rigtig placering er den billigste og mest effektive støjdæmpning.")}
+${fig("Outdoor_air_conditioner_unit_installed_in_residential_garden_space.jpg", "Udedel op mod en stenvæg.")}
 
-<h2>Vælg en lydsvag model</h2>
-<p>Støjniveauet står i databladet som lydeffekt i dB(A). Tag det med i din vurdering af <a href="/artikler/bedste-varmepumpe-maerker/">mærke og model</a> — det er især vigtigt ved <a href="/artikler/varmepumpe-til-sommerhus/">sommerhuse</a> og på små grunde. Se hele billedet i ${PILLAR_LINK}.</p>
+<h2>Vil du helt undgå udedelen?</h2>
+<p>Så er jordvarme alternativet. Det koster mere at etablere, typisk 130.000–200.000 kr. Se hele billedet i ${PILLAR_LINK}, eller sammenlign modellers lydniveau under <a href="/artikler/bedste-varmepumpe-maerker/">valg af mærke og model</a>.</p>
 `,
   },
   {
     slug: "varmepumpe-i-gamle-huse",
-    title: "Varmepumpe i gamle huse: Virker det — og hvad kræver det?",
+    title: "Varmepumpe i gamle huse: Hvad kræver det?",
     description:
-      "Kan man have varmepumpe i et gammelt hus? Ja — men fremløbstemperatur, radiatorstørrelse og isolering afgør effektiviteten. Se hvad du skal være opmærksom på.",
+      "Varmepumpe i et ældre hus: radiatorer, vandtemperatur, efterisolering og hvad installatøren skal undersøge.",
     category: "Anvendelse",
-    hero: {
-      file: "Carrier_Outdoor_Split_Air_Conditioner_Heat_Pump_System_(55005181522).jpg",
-      alt: "Varmepumpe monteret ved et ældre hus",
-    },
-    updated: "2026-07-11",
-    readMinutes: 6,
+    hero: { file: "Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg" },
+    updated: UPDATED,
+    readMinutes: 3,
     excerpt:
-      "Varmepumper virker fint i ældre huse — men fremløbstemperatur og radiatorer skal passe. Sådan gør du.",
+      "Vandtemperaturen og radiatorerne afgør, hvor billigt den kører.",
     related: ["varmepumpe-guide", "dimensionering-af-varmepumpe", "varmepumpe-pris-montering-2026"],
     faq: [
       {
-        q: "Kan man have varmepumpe i et gammelt, dårligt isoleret hus?",
-        a: "Ja. Det kræver blot, at pumpen dimensioneres til husets højere varmebehov, og at fremløbstemperaturen kan holdes rimelig — evt. ved at opgradere de mindste radiatorer. Efterisolering forbedrer altid økonomien.",
+        q: "Skal jeg have gulvvarme for at få en varmepumpe?",
+        a: "Nej. Luft-til-vand og jordvarme kan også bruge radiatorer, men de arbejder bedst med store radiatorer eller gulvvarme.",
       },
       {
-        q: "Skal jeg skifte radiatorer for at få en varmepumpe?",
-        a: "Ikke nødvendigvis alle. Ofte er det nok at udskifte de få underdimensionerede radiatorer, så systemet kan køre med lavere fremløbstemperatur, hvor varmepumpen er mest effektiv.",
+        q: "Skal jeg isolere først?",
+        a: "Det er ikke et krav, men mindre varmetab betyder, at anlægget skal levere mindre varme. Tag det op, før størrelsen vælges.",
       },
     ],
     body: `
-<p class="lead">Der er en sejlivet myte om, at varmepumper ikke egner sig til gamle huse. Det passer ikke — men ældre huse stiller krav til fremløbstemperatur og radiatorer, som du skal have styr på for at få en effektiv drift.</p>
+<p class="lead">Et ældre hus kan godt varmes med en varmepumpe. Det afgørende er, hvor varmt vandet skal være for at holde rummene lune.</p>
 
-<p>Før varmepumpen kommer i spil, er det ofte værd at se på klimaskærmen: du kan få <a href="https://www.partner-ads.com/dk/klikbanner.php?partnerid=22327&amp;bannerid=105348&amp;uid=varmepumpezonen&amp;htmlurl=https%3A%2F%2Fwww.danskisolering.dk%2Fefterisolering" target="_blank" rel="sponsored nofollow noopener">pris på efterisolering hos Dansk Isolering</a> (annoncelink), så varmebehovet falder, og en mindre varmepumpe rækker.</p>
+<h2>Lav vandtemperatur giver billigere drift</h2>
+<p>En varmepumpe er mest effektiv, når vandet, den producerer, er så koldt som muligt. Derfor fungerer luft-til-vand og jordvarme ${ext(SE + "saadan-faar-du-jordvarmepumpe", "bedst med gulvvarme eller store radiatorer")}. Bed installatøren gennemgå radiatorerne rum for rum og sige, hvilke der eventuelt er for små.</p>
 
-<h2>Fremløbstemperaturen er nøglen</h2>
-<p>En varmepumpe er mest effektiv, når den kan varme vandet til en <em>lav</em> fremløbstemperatur — gerne 35–45 °C. Gamle huse med små radiatorer er ofte designet til 60–70 °C. Jo højere fremløb, desto lavere SCOP og desto dyrere drift. Løsningen er sjældent at skifte alt: ofte rækker det at udskifte de få underdimensionerede radiatorer med større paneler eller supplere med gulvvarme i udvalgte rum.</p>
+<h2>Se på isoleringen</h2>
+<p>Før varmepumpen kommer i spil, er det værd at se på loft og hulmur. Du kan få ${pa(105348, "https://www.danskisolering.dk/efterisolering", "et gratis isoleringstjek hos Dansk Isolering")} (annoncelink). Deres priser starter ved 125 kr. pr. m² for loft og 150 kr. pr. m² for hulmur inkl. moms.</p>
+${fig("Ecodan_outdoor_unit_in_the_snow.jpg", "Udedel i frostvejr.")}
 
-<h2>Isolering betaler sig først</h2>
-<p>Et velisoleret hus har et lavere varmebehov, så du kan nøjes med en mindre — og billigere — varmepumpe. Efterisolering af loft og fokus på tætning omkring vinduer og døre er blandt de mest rentable tiltag, du kan lave <em>før</em> installationen. Det forbedrer både <a href="/artikler/dimensionering-af-varmepumpe/">dimensioneringen</a> og driftsøkonomien.</p>
-${fig("Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg", "Varmepumpe ved et ældre parcelhus", "Med korrekt dimensionering og lave fremløbstemperaturer kører varmepumper også fint i ældre huse.")}
-
-<h2>Vælg det rette kølemiddel og effekt</h2>
-<p>Til huse, der kræver højere fremløb, er modeller med kølemidlet R290 (propan) ofte et godt valg, fordi de leverer varmt vand mere effektivt. Sørg for, at pumpen dimensioneres til husets reelle varmebehov — hellere en tand for stor buffer end en pumpe, der ikke kan følge med på årets koldeste dage.</p>
+<h2>Elpatronen</h2>
+<p>De fleste varmepumper har en elpatron, der hjælper, når der skal ekstra meget varme til. Den er dyr i drift. Spørg installatøren, hvornår den forventes at koble ind i netop dit hus.</p>
 
 <h2>Regn på det samlede projekt</h2>
-<p>I gamle huse skal du medregne eventuelle radiator- og isoleringsopgraderinger i <a href="/artikler/varmepumpe-pris-montering-2026/">den samlede pris</a>. Til gengæld er besparelsen ofte størst netop her, fordi udgangspunktet — olie eller gas — er dyrt. Læs hele overblikket i ${PILLAR_LINK}.</p>
+<p>Tag nye radiatorer og isolering med i regnestykket sammen med <a href="/artikler/varmepumpe-pris-montering-2026/">prisen på anlægget</a>. Håndværkerfradraget kan bruges på arbejdsløn til både isolering og radiatorer. Hele overblikket får du i ${PILLAR_LINK}.</p>
 `,
   },
   {
     slug: "varmepumpe-drift-vedligehold",
-    title: "Varmepumpe: Drift og vedligehold, der forlænger levetiden",
+    title: "Varmepumpe: Drift, vedligehold og lovpligtigt eftersyn",
     description:
-      "Sådan vedligeholder du din varmepumpe: rengøring af filtre og udedel, årligt servicetjek, kontrol af tryk og indstillinger — og hvornår du bør tilkalde en tekniker.",
+      "Rens filtre, hold udedelen fri, indstil varmen rigtigt, og se hvornår din varmepumpe skal have lovpligtigt eftersyn.",
     category: "Drift",
-    hero: {
-      file: "Heat_pump_on_a_wall.jpg",
-      alt: "Serviceeftersyn af en varmepumpes udedel",
-    },
-    updated: "2026-07-11",
-    readMinutes: 5,
+    hero: { file: "Ecodan_outdoor_unit_in_the_snow.jpg" },
+    updated: UPDATED,
+    readMinutes: 4,
     excerpt:
-      "Lidt vedligehold holder effektiviteten oppe og levetiden lang. Her er, hvad du selv gør — og hvad teknikeren gør.",
+      "Det kan du selv gøre, og her skal der en montør til.",
     related: ["varmepumpe-guide", "bedste-varmepumpe-maerker", "dimensionering-af-varmepumpe"],
     faq: [
       {
         q: "Hvor ofte skal en varmepumpe efterses?",
-        a: "En luft-til-vand varmepumpe eller jordvarme bør have et professionelt servicetjek ca. hvert 1–2 år. Filtre og udedel på en luft-til-luft varmepumpe bør du selv rense flere gange om året.",
+        a: "Et årligt serviceeftersyn er en god idé. Nogle anlæg har desuden lovpligtigt eftersyn eller lækagekontrol, afhængigt af type, kølemiddel og mængde.",
       },
       {
-        q: "Hvad kan jeg selv gøre for at vedligeholde varmepumpen?",
-        a: "Rens indedelens filtre regelmæssigt, hold udedelen fri for blade, sne og is, og hold luftind- og udtag frie. Tjek jævnligt, at systemtrykket og indstillingerne ser normale ud.",
+        q: "Hvor tit skal filteret renses?",
+        a: "Følg manualen. Står der ikke noget, kan du rense filteret i en luft-til-luft varmepumpe en gang om måneden.",
       },
     ],
     body: `
-<p class="lead">En varmepumpe holder typisk 15–20 år — men kun hvis den passes. Heldigvis er vedligeholdet enkelt. Noget klarer du selv på få minutter, og resten ordner en tekniker ved det årlige eftersyn.</p>
+<p class="lead">En varmepumpe kræver ikke meget, men nogle få vaner holder elregningen nede og opdager fejl i tide.</p>
 
-<h2>Det klarer du selv</h2>
+<h2>Det kan du selv</h2>
 <ul>
-<li><strong>Rens filtrene:</strong> På en luft-til-luft varmepumpe bør indedelens filtre renses hver 4.–8. uge i fyringssæsonen. Snavsede filtre sænker både effektivitet og luftkvalitet.</li>
-<li><strong>Hold udedelen fri:</strong> Fjern blade, græs, sne og is, og sørg for fri luftpassage rundt om udedelen.</li>
-<li><strong>Tjek indstillingerne:</strong> Hold øje med, at fremløbstemperatur og driftsindstillinger ser normale ud — pludselige udsving kan være et tidligt varsel.</li>
-<li><strong>Lyt efter unormal lyd:</strong> Nye vibrationer eller støj kan betyde løse dele. Se også <a href="/artikler/stoej-fra-varmepumpe/">støj fra varmepumpe</a>.</li>
+<li><strong>Rens filteret</strong> i en luft-til-luft varmepumpe. Snavs i filteret giver mindre varme for pengene.</li>
+<li><strong>Hold udedelens rist fri</strong> for blade og sne.</li>
+<li><strong>Aflæs elforbruget</strong> jævnligt, for eksempel en gang om måneden.</li>
+<li><strong>Hold 55 °C i varmtvandsbeholderen</strong>, så der ikke opstår legionellabakterier.</li>
+<li><strong>Brug strømmen, når den er billig.</strong> Prisen er som regel lavest kl. 00–06 og højest kl. 17–21.</li>
 </ul>
-${fig("Outdoor_air_conditioner_unit_installed_in_residential_garden_space.jpg", "Rengøring og eftersyn af varmepumpe", "Regelmæssig rengøring af filtre og udedel holder effektiviteten oppe.")}
 
-<h2>Det klarer teknikeren</h2>
-<p>Ved det årlige servicetjek kontrollerer teknikeren kølemiddeltryk, gennemgår kompressor og elektronik, efterser buffertank og cirkulationspumpe og finjusterer indreguleringen. På anlæg med et vist kølemiddelfyld er periodisk tæthedskontrol desuden lovpligtig.</p>
+<h2>Indstil varmen efter årstiden</h2>
+<p>Styrer anlægget ikke selv, kan du ifølge ${ext(SE + "spar-energi-i-hverdagen/hold-din-varmepumpe-ved-lige", "SparEnergi")} begynde efteråret med 35–40 °C fremløb og skrue 5 °C op, hver gang vejret er blevet 5 °C koldere. Er du i tvivl, så lad en installatør vise dig det.</p>
+${fig("Outdoor_air_conditioner_unit_installed_in_residential_garden_space.jpg", "Fri luft omkring udedelen er en del af vedligeholdet.")}
 
-<h2>Vedligehold beskytter besparelsen</h2>
-<p>Et velvedligeholdt anlæg bevarer sin høje SCOP og dermed den lave driftsudgift, du købte varmepumpen for. Det forlænger også levetiden og reducerer risikoen for dyre nedbrud. Se hele overblikket over drift og økonomi i ${PILLAR_LINK}.</p>
+<h2>Ring til installatøren, hvis</h2>
+<ul>
+<li>varmepumpen ikke varmer ordentligt,</li>
+<li>den starter og stopper oftere end normalt,</li>
+<li>den støjer mere end før,</li>
+<li>du ser læk eller kondens, eller</li>
+<li>elforbruget stiger uden forklaring.</li>
+</ul>
+
+<h2>Lovpligtigt eftersyn</h2>
+<p>Et ${ext(SE + "saadan-faar-du-jordvarmepumpe", "jordvarmeanlæg med mere end 1 kg kølemiddel")} skal efterses mindst en gang om året. Er der over 2,5 kg, skal det gøres af en certificeret montør fra et kølefirma. Visse ${ext(SE + "tid-til-skifte-varmekilde/saadan-faar-du-luft-til-vand-varmepumpe", "luft-til-vand anlæg af split-typen")} skal have årlig lækagekontrol, for eksempel med over 2,4 kg R410A eller over 2,8 kg R407C, og større anlæg med 3–5 kg kølemiddel skal efterses mindst hvert andet år. Spørg din installatør, hvad der gælder for dit anlæg.</p>
+
+<h2>Når den er udtjent</h2>
+<p>En autoriseret installatør skal afmontere varmepumpen, fordi den indeholder miljøskadelige stoffer. Derefter afleveres den til storskrald eller genbrugsstationen, og BBR skal opdateres. Læs mere om anlægstyperne i ${PILLAR_LINK}.</p>
 `,
   },
   {
     slug: "dimensionering-af-varmepumpe",
-    title: "Dimensionering af varmepumpe: Vælg den rigtige effekt (kW)",
+    title: "Dimensionering af varmepumpe: Vælg den rigtige størrelse",
     description:
-      "Hvor stor en varmepumpe skal du have? Sådan beregnes effektbehovet ud fra husets størrelse, isolering og varmetab — og hvorfor korrekt dimensionering er afgørende.",
+      "Hvor stor en varmepumpe skal du have? Se hvad installatøren skal bruge for at regne på dit hus, og hvad du skal spørge om.",
     category: "Guide",
-    hero: {
-      file: "Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg",
-      alt: "Varmepumpe dimensioneret til et parcelhus",
-    },
-    updated: "2026-07-11",
-    readMinutes: 5,
+    hero: { file: "Heat_pump_on_a_wall.jpg" },
+    updated: UPDATED,
+    readMinutes: 3,
     excerpt:
-      "For lille pumpe fryser dig; for stor slider sig selv op. Sådan rammer du den rigtige effekt.",
+      "Sådan får du en størrelse, der passer til huset og ikke kun til kvadratmeterne.",
     related: ["varmepumpe-guide", "varmepumpe-i-gamle-huse", "varmepumpe-pris-montering-2026"],
     faq: [
       {
-        q: "Hvor stor en varmepumpe skal jeg have til mit hus?",
-        a: "Som tommelfingerregel bruger et rimeligt isoleret parcelhus 4–6 kW under 120 m², 6–9 kW ved 120–180 m² og 9–12 kW derover. Det præcise behov beregnes ud fra husets varmetab og ønsket fremløbstemperatur.",
+        q: "Kan jeg vælge størrelse ud fra kvadratmeter alene?",
+        a: "Det bør du ikke. Isolering, radiatorer, forbrug af varmt vand og hvor varm du vil have boligen, spiller også ind.",
       },
       {
-        q: "Hvad sker der, hvis varmepumpen er for stor?",
-        a: "En overdimensioneret varmepumpe 'takter' — tænder og slukker for ofte — hvilket sænker effektiviteten og slider på kompressoren. En let underdimensioneret pumpe med god buffer er ofte bedre end en for stor.",
+        q: "Hvad betyder det, hvis varmepumpen starter og stopper hele tiden?",
+        a: "Der kan være noget galt. Ofte varmer den for kraftigt, fordi den er forkert indstillet. Få en tekniker til at se på det.",
       },
     ],
     body: `
-<p class="lead">Dimensionering handler om at vælge den rette effekt (kW) til dit hus. Det er en af de vigtigste beslutninger i hele projektet — og den, der oftest går galt, hvis man kun ser på pris.</p>
+<p class="lead">Dimensionering handler om, hvor meget varme anlægget skal kunne levere i dit hus. Det er installatørens opgave, men du kan sikre, at han har de rigtige oplysninger.</p>
 
-<h2>Sådan beregnes behovet</h2>
-<p>Effektbehovet afhænger af husets <strong>varmetab</strong>: jo dårligere isolering og jo koldere dimensionerende udetemperatur, desto mere effekt kræves. En seriøs installatør laver en varmetabsberegning frem for blot at gætte ud fra kvadratmeter. Som groft udgangspunkt:</p>
+<h2>Giv installatøren disse oplysninger</h2>
 <ul>
-<li><strong>Under 120 m² (rimeligt isoleret):</strong> 4–6 kW</li>
-<li><strong>120–180 m²:</strong> 6–9 kW</li>
-<li><strong>Over 180 m² eller ældre/dårligt isoleret hus:</strong> 9–12 kW eller mere</li>
+<li>Boligens areal og byggeår.</li>
+<li>Dit forbrug af olie, gas, el eller træpiller de seneste år.</li>
+<li>Om der er radiatorer, gulvvarme eller begge dele.</li>
+<li>Hvad der er efterisoleret.</li>
+<li>Hvor mange I er i husstanden, og hvor meget varmt vand I bruger.</li>
 </ul>
 
-<h2>Hverken for lille eller for stor</h2>
-<p>En <strong>for lille</strong> pumpe kan ikke dække varmebehovet på årets koldeste dage og må supplere med dyr eltilskudsvarme. En <strong>for stor</strong> pumpe "takter" — tænder og slukker for ofte — hvilket sænker effektiviteten og slider på kompressoren. Målet er en pumpe, der kører jævnt og længe ad gangen ved lav fremløbstemperatur.</p>
-${fig("Heat_pump_on_a_wall.jpg", "Dimensionering af varmepumpens effekt", "Effekten (kW) skal matche husets varmetab — ikke bare kvadratmeterne.")}
+<h2>Spørg til beregningen</h2>
+<p>Bed om at få skrevet i tilbuddet, hvilken effekt (kW) der foreslås og hvorfor, hvilken vandtemperatur der regnes med, og hvornår elpatronen skal hjælpe til. Foreslår to firmaer vidt forskellige størrelser, så få begge til at forklare sig.</p>
+${fig("Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg", "Anlæggets størrelse skal passe til huset.")}
 
-<h2>Fremløbstemperatur og buffer</h2>
-<p>Dimensioneringen hænger tæt sammen med fremløbstemperaturen. I <a href="/artikler/varmepumpe-i-gamle-huse/">ældre huse</a> med små radiatorer kræves højere fremløb, hvilket påvirker både effektbehov og valg af model. En korrekt buffertank hjælper pumpen med at køre stabilt.</p>
+<h2>Vandtemperaturen hænger sammen med størrelsen</h2>
+<p>Kan huset holdes lunt med en lav fremløbstemperatur, bruger varmepumpen mindre strøm. Læs mere om <a href="/artikler/varmepumpe-i-gamle-huse/">radiatorer og varmepumpe i ældre huse</a>.</p>
 
-<h2>Lad fagfolk regne — og sammenlign</h2>
-<p>Bed altid om at se dimensioneringsgrundlaget i tilbuddet. Forskellige installatører kan foreslå forskellige effekter til samme hus — derfor betaler det sig at <a href="/artikler/faa-3-tilbud-tjekliste/">hente flere tilbud</a>. Se hele sammenhængen i ${PILLAR_LINK}.</p>
+<h2>Efter installationen</h2>
+<p>Hold øje med elforbruget og med, om anlægget starter og stopper mere end normalt. Se rådene om <a href="/artikler/varmepumpe-drift-vedligehold/">drift af varmepumpen</a> eller hele sammenhængen i ${PILLAR_LINK}.</p>
 `,
   },
   {
     slug: "faa-3-tilbud-tjekliste",
-    title: "Få 3 tilbud på varmepumpe: Tjekliste, så du vælger rigtigt",
+    title: "Tilbud på varmepumpe: Tjekliste, så du kan sammenligne",
     description:
-      "Sådan får du 3 gode tilbud på varmepumpe og sammenligner dem rigtigt. Tjekliste med de spørgsmål og poster, hvert tilbud skal indeholde.",
+      "Indhent flere tilbud på varmepumpe og sammenlign dem. Tjekliste til hvad tilbuddet skal indeholde, og hvad du ikke må, før tilskuddet er givet.",
     category: "Guide",
-    hero: {
-      file: "Heat_pump_on_a_wall.jpg",
-      alt: "Boligejer sammenligner tilbud på varmepumpe",
-    },
-    updated: "2026-07-11",
-    readMinutes: 5,
+    hero: { file: "Carrier_Outdoor_Split_Air_Conditioner_Heat_Pump_System_(55005181522).jpg" },
+    updated: UPDATED,
+    readMinutes: 3,
     excerpt:
-      "Priserne svinger med titusinder. Med denne tjekliste sammenligner du tre tilbud æble-til-æble.",
+      "Med samme tjekliste til alle firmaer kan du sammenligne tilbuddene.",
     related: ["varmepumpe-guide", "varmepumpe-pris-montering-2026", "dimensionering-af-varmepumpe"],
     faq: [
       {
-        q: "Hvorfor bør jeg hente tre tilbud på en varmepumpe?",
-        a: "Priser og løsningsforslag varierer ofte med 20–40 % fra installatør til installatør for det samme hus. Tre tilbud giver dig et realistisk prisleje og et bedre forhandlingsgrundlag.",
+        q: "Må jeg indhente tilbud, før jeg søger tilskud?",
+        a: "Ja. Du må bare ikke indgå en bindende aftale, bestille materialer, betale eller sætte arbejdet i gang, før du har fået tilsagn.",
       },
       {
-        q: "Hvad skal et godt varmepumpetilbud indeholde?",
-        a: "En samlet pris inkl. montering, valgt mærke/model og effekt (kW), dimensioneringsgrundlag, buffertank/varmtvandsbeholder, el-arbejde, nedtagning af gammelt fyr, garanti- og servicevilkår samt håndtering af tilskud.",
+        q: "Hvor finder jeg en installatør?",
+        a: "SparEnergi har en liste over VE-godkendte virksomheder.",
       },
     ],
     body: `
-<p class="lead">Det samme hus kan få vidt forskellige tilbud — i pris, effekt og løsning. At hente tre tilbud er den enkleste måde at sikre både en fair pris og den rigtige tekniske løsning. Her er tjeklisten, der gør dem sammenlignelige.</p>
+<p class="lead">Tilbud kan være skruet meget forskelligt sammen. Giv alle firmaer de samme oplysninger, og bed om de samme punkter.</p>
 
-<h2>Sådan får du sammenlignelige tilbud</h2>
-<p>Giv alle installatører det samme udgangspunkt: husets størrelse, byggeår, isoleringsstand, nuværende varmekilde og dit forbrug. Så sammenligner du løsninger til det samme behov — ikke tre forskellige antagelser.</p>
+<h2>Find firmaerne</h2>
+<p>Vælg en VE-godkendt installatør. Du kan ${ext(SE + "tid-til-skifte-varmekilde/find-varmepumpeinstallatoer", "finde en på SparEnergi")}. Fortæl om husets areal, byggeår, isolering, nuværende varmekilde og forbrug.</p>
 
-<h2>Tjekliste — det skal hvert tilbud indeholde</h2>
+<h2>Tjekliste til hvert tilbud</h2>
 <ul>
-<li><strong>Samlet pris inkl. montering</strong> — ingen skjulte poster.</li>
-<li><strong>Mærke, model og effekt (kW)</strong> samt <a href="/artikler/dimensionering-af-varmepumpe/">dimensioneringsgrundlag</a>.</li>
-<li><strong>Buffertank/varmtvandsbeholder</strong> og rørføring.</li>
-<li><strong>El-arbejde</strong> og eventuel opgradering af tavle.</li>
-<li><strong>Nedtagning og bortskaffelse</strong> af gammelt olie-/gasfyr.</li>
-<li><strong>Håndtering af tilskud</strong> — hjælper de med ansøgning til <a href="/artikler/varmepumpe-tilskud-fradrag-2026/">varmepumpepuljen</a>?</li>
-<li><strong>Garanti og service</strong> — periode og hvad der er dækket.</li>
-<li><strong>Forventet SCOP</strong> og estimeret årlig driftsudgift.</li>
+<li>Samlet pris inkl. montering.</li>
+<li>Mærke, model, effekt (kW) og <a href="/artikler/dimensionering-af-varmepumpe/">begrundelsen for størrelsen</a>.</li>
+<li>Energimærke og om modellen står på varmepumpelisten.</li>
+<li>Varmtvandsbeholder, rør, el-arbejde og elmåler.</li>
+<li>Fjernelse af gammelt fyr og tank.</li>
+<li>Placering af udedelen og beregnet støj i skel.</li>
+<li>Garanti, service og lovpligtigt eftersyn.</li>
+<li>Et forbehold om, at aftalen først gælder, når du har fået tilsagn om tilskud, hvis du vil søge puljen.</li>
 </ul>
-${fig("Outdoor_air_conditioner_unit_installed_in_residential_garden_space.jpg", "Sammenligning af varmepumpetilbud", "Bed om samme oplysninger fra alle tre installatører, så tilbuddene kan sammenlignes direkte.")}
+${fig("Heat_pump_on_a_wall.jpg", "Spørg også, hvor indedelen skal sidde.")}
 
-<h2>Spørgsmål, du bør stille</h2>
-<ul>
-<li>Er I autoriserede/momsregistrerede, og har I lokale serviceteknikere?</li>
-<li>Hvilken fremløbstemperatur regner I med — og skal nogen radiatorer opgraderes?</li>
-<li>Hvordan sikrer I, at pumpen ikke bliver over- eller underdimensioneret?</li>
-<li>Hvad er den forventede leveringstid?</li>
-</ul>
+<h2>Alternativ: varmepumpe på abonnement</h2>
+<p>Med abonnement betaler du et engangsbeløb for oprettelse, en fast månedlig ydelse og dit forbrug, og leverandøren har ansvaret for anlægget. Køber du selv, vil det som regel være billigere i længden.</p>
 
-<h2>Kom godt i gang</h2>
-<p>Når du har styr på typer og priser fra ${PILLAR_LINK}, er næste skridt at indhente tilbuddene. Brug boksen "Få 3 gratis tilbud" her på siden — det er gratis og uforpligtende, og du vælger selv, om du vil gå videre.</p>
+<h2>Før du skriver under</h2>
+<p>Se <a href="/artikler/varmepumpe-tilskud-fradrag-2026/">hvad du må, før tilskuddet er givet</a>, og læs om typer og priser i ${PILLAR_LINK}.</p>
 `,
   },
 ];

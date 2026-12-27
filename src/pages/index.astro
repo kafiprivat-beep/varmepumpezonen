@@ -4,6 +4,7 @@ import Photo from "../components/Photo.astro";
 import LeadCta from "../components/LeadCta.astro";
 import IsoleringBox from "../components/IsoleringBox.astro";
 import { lucide } from "../lib/icons";
+import { PHOTOS, creditHtml } from "../data/photos";
 import { getPillar, getSupportArticles, articleUrl } from "../data/articles";
 
 const pillar = getPillar();
@@ -18,59 +19,57 @@ const featuredSlugs = [
 const featuredGuides = supports.filter((s) => featuredSlugs.includes(s.slug));
 
 const trustBadges = [
-  { icon: "shield-check", label: "Uvildig, uafhængig rådgivning" },
-  { icon: "piggy-bank", label: "Spar op til 50 % på varmen" },
-  { icon: "file-check", label: "27.000 kr. i tilskud i 2026" },
-  { icon: "leaf", label: "Grøn opvarmning uden fossilt brændsel" },
+  { icon: "file-check", label: "Tilskudstal fra Energistyrelsen" },
+  { icon: "piggy-bank", label: "Spar op til 70 % mod el eller gas" },
+  { icon: "shield-check", label: "Højst 35 dB i skel" },
+  { icon: "leaf", label: "Opvarmning uden olie og gas" },
 ];
+
+const HEATNOW = `https://www.partner-ads.com/dk/klikbanner.php?partnerid=22327&bannerid=114836&uid=varmepumpezonen&htmlurl=${encodeURIComponent("https://heatnow.dk/shop/luft-til-vand/")}`;
 
 const types = [
   {
     icon: "wind",
     name: "Luft-til-luft",
-    price: "12.000–25.000 kr.",
-    text: "Billig og hurtig at installere. Varmer luften i rummet — ideel til elvarme, supplement og sommerhus.",
+    price: "15.000–40.000 kr.",
+    text: "Varmer luften i rummet. Oplagt til sommerhuset eller som supplement, men laver ikke varmt vand.",
     href: "/artikler/luft-til-luft-vs-luft-til-vand/",
   },
   {
     icon: "home",
     name: "Luft-til-vand",
-    price: "90.000–150.000 kr.",
-    text: "Danmarks mest solgte. Dækker radiatorer, gulvvarme og varmt vand — det oplagte skift fra olie og gas.",
+    price: "100.000–130.000 kr.",
+    text: "Varmer radiatorer, gulvvarme og varmt vand. Kræver et vandbårent anlæg og plads til en udedel.",
     href: "/artikler/luft-til-luft-vs-luft-til-vand/",
   },
   {
     icon: "thermometer",
     name: "Jordvarme",
-    price: "120.000–180.000 kr.",
-    text: "Højest effektivitet og laveste driftsudgift. Kræver haveareal til jordslanger og en større investering.",
+    price: "130.000–200.000 kr.",
+    text: "Ingen støjende udedel. Vandrette slanger kræver mindst 300 m² grund.",
     href: "/varmepumpe-guide/#jordvarme",
   },
 ];
 
 const stats = [
-  { value: "40–60 %", label: "typisk lavere varmeregning" },
-  { value: "27.000 kr.", label: "tilskud fra varmepumpepuljen 2026" },
-  { value: "5–10 år", label: "typisk tilbagebetalingstid" },
-  { value: "15–20 år", label: "forventet levetid" },
+  { value: "Op til 70 %", label: "besparelse med luft-til-vand mod el eller gas" },
+  { value: "27.000 kr.", label: "tilskud fra Varmepumpepuljen i 2026" },
+  { value: "9.200 kr.", label: "håndværkerfradrag pr. person i 2027" },
+  { value: "35 dB", label: "højeste støj i skel fra udedelen" },
 ];
 
 const homeFaq = [
   {
-    q: "Hvad koster en varmepumpe i 2026?",
-    a: "En luft-til-luft varmepumpe koster typisk 12.000–25.000 kr. inkl. montering, en luft-til-vand varmepumpe 90.000–150.000 kr. og jordvarme 120.000–180.000 kr. Tilskud og fradrag kan trække prisen markant ned.",
+    q: "Hvad koster en varmepumpe?",
+    a: "Luft-til-luft 15.000–40.000 kr., luft-til-vand typisk 100.000–130.000 kr. og jordvarme typisk 130.000–200.000 kr. at etablere ifølge SparEnergi.",
   },
   {
     q: "Hvor meget kan jeg spare?",
-    a: "De fleste sparer 40–60 % på varmeregningen. Skifter du fra olie eller elvarme, kan besparelsen nå 15.000–25.000 kr. om året.",
+    a: "SparEnergi angiver op til 70 % med luft-til-vand og jordvarme og op til 40 % med luft-til-luft i forhold til el eller gas.",
   },
   {
-    q: "Hvor meget er tilskuddet i 2026?",
-    a: "Varmepumpepuljen giver i 2026 et fast tilskud på 27.000 kr. til at udskifte olie- eller gasfyr med en luft-til-vand varmepumpe eller jordvarme. Derudover kan håndværkerfradraget bruges på op til 9.000 kr. pr. voksen.",
-  },
-  {
-    q: "Koster det noget at få 3 tilbud?",
-    a: "Nej. At indhente 3 tilbud via os er gratis og uforpligtende. Du bestemmer selv, om du vil gå videre med et af dem.",
+    q: "Kan jeg få tilskud?",
+    a: "Varmepumpepuljen er lukket, fordi midlerne er givet ud. Den forventes at åbne igen i 1. kvartal 2027. Tilskuddet var 27.000 kr. i 2026.",
   },
 ];
 
@@ -86,8 +85,8 @@ const faqSchema = {
 ---
 
 <BaseLayout
-  title="Varmepumpe 2026: pris, tilskud og de bedste løsninger"
-  description="Uvildig guide til varmepumper: priser inkl. montering, 27.000 kr. i tilskud 2026, besparelser vs. olie og gas — og få 3 gratis, uforpligtende tilbud."
+  title="Varmepumpe: typer, priser og tilskud"
+  description="Guide til varmepumper: typer, priser, besparelse, støjregler og status på Varmepumpepuljen."
 >
   <script
     slot="head"
@@ -113,16 +112,15 @@ const faqSchema = {
   <section class="hero">
     <div class="container">
       <div class="hero__content">
-        <span class="eyebrow">Din uvildige varmepumpe-guide</span>
-        <h1>Skift til varmepumpe — og halvér varmeregningen</h1>
+        <span class="eyebrow">Varmepumpe-guide til boligejere</span>
+        <h1>Varmepumpe: typer, priser og tilskud</h1>
         <p class="hero__lead">
-          Få styr på typer, priser og tilskud i 2026 — og modtag 3 gratis,
-          uforpligtende tilbud fra lokale installatører. Vi hjælper dig med at
-          vælge den rigtige løsning til dit hus.
+          Få styr på typer, priser, støjregler og tilskud, før du taler med
+          installatøren.
         </p>
         <div class="hero__cta">
-          <a href="#faa-tilbud" class="btn btn-accent btn-lg" data-affiliate-link="hero">
-            Få 3 gratis tilbud
+          <a href={HEATNOW} class="btn btn-accent btn-lg" target="_blank" rel="sponsored nofollow noopener">
+            Se varmepumpepriser (annonce)
             <Fragment set:html={lucide("arrow-right", 20)} />
           </a>
           <a href="/varmepumpe-guide/" class="btn btn-outline btn-lg">
@@ -133,7 +131,7 @@ const faqSchema = {
       <div class="hero__media">
         <Photo
           file="Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg"
-          alt="Udendørs varmepumpe monteret ved facaden på et dansk parcelhus"
+          alt={PHOTOS["Air_Source_Heat_Pump_-_Vailliant_aroTherm_Plus_on_a_terraced_house.jpg"].alt}
           width={900}
           height={720}
           loading="eager"
@@ -142,8 +140,8 @@ const faqSchema = {
         <div class="hero__badge">
           <Fragment set:html={lucide("piggy-bank", 26)} />
           <div>
-            <strong>27.000 kr. i tilskud</strong>
-            <span>via varmepumpepuljen 2026</span>
+            <strong>Puljen er lukket</strong>
+            <span>ventes åben igen i 1. kvartal 2027</span>
           </div>
         </div>
       </div>
@@ -156,8 +154,8 @@ const faqSchema = {
       <div class="section-head">
         <h2 class="section-title">Hvilken varmepumpe passer til dit hus?</h2>
         <p class="section-subtitle">
-          Tre hovedtyper dækker de fleste danske boliger. Her er forskellen på
-          pris, opvarmning og hvad de egner sig til.
+          Her er forskellen på pris, opvarmning og hvad de tre typer egner sig til.
+          Priserne er SparEnergis typiske tal.
         </p>
       </div>
       <div class="grid grid-types">
@@ -168,7 +166,7 @@ const faqSchema = {
                 <Fragment set:html={lucide(t.icon, 26)} />
               </span>
               <h3>{t.name}</h3>
-              <p class="type-card__price">{t.price}<span>inkl. montering</span></p>
+              <p class="type-card__price">{t.price}<span>at etablere</span></p>
               <p class="type-card__text">{t.text}</p>
               <span class="cat-link">
                 Læs mere
@@ -182,7 +180,7 @@ const faqSchema = {
   </section>
 
   <!-- Lead-CTA -->
-  <section class="section-tight" id="faa-tilbud">
+  <section class="section-tight">
     <div class="container">
       <LeadCta slotKey="home-primary" />
     </div>
@@ -192,10 +190,9 @@ const faqSchema = {
   <section class="section section-secondary">
     <div class="container">
       <div class="section-head">
-        <h2 class="section-title">Regnestykket taler for sig selv</h2>
+        <h2 class="section-title">Fire tal, du skal kende</h2>
         <p class="section-subtitle">
-          En varmepumpe er både en økonomisk og en grøn investering. Sådan ser
-          tallene typisk ud for et dansk parcelhus i 2026.
+          Tallene kommer fra SparEnergi, Energistyrelsen og skat.dk.
         </p>
       </div>
       <IsoleringBox />
@@ -218,13 +215,13 @@ const faqSchema = {
       <div class="section-head">
         <h2 class="section-title">Bliv klogere før du vælger</h2>
         <p class="section-subtitle">
-          Start med den store guide — eller dyk ned i de mest læste emner.
+          Start med den store guide, eller gå direkte til pris, tilskud og typer.
         </p>
       </div>
 
       <a href={articleUrl(pillar)} class="pillar-banner">
         <div class="pillar-banner__media">
-          <Photo file={pillar.hero.file} alt={pillar.hero.alt} width={900} height={600} />
+          <Photo file={pillar.hero.file} alt={PHOTOS[pillar.hero.file].alt} width={900} height={600} />
         </div>
         <div class="pillar-banner__body">
           <span class="chip">Start her · Stor guide</span>
@@ -266,7 +263,7 @@ const faqSchema = {
     <div class="container">
       <div class="section-head">
         <h2 class="section-title">Ofte stillede spørgsmål</h2>
-        <p class="section-subtitle">Det, de fleste spørger om, før de skifter.</p>
+        <p class="section-subtitle">Pris, besparelse og tilskud.</p>
       </div>
       <div class="faq-list">
         {
@@ -280,4 +277,7 @@ const faqSchema = {
       </div>
     </div>
   </section>
+  <div class="container">
+    <p class="photo-credit">Fotos øverst og ved den store guide: <Fragment set:html={creditHtml(pillar.hero.file)} /></p>
+  </div>
 </BaseLayout>
